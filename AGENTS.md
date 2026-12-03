@@ -258,6 +258,20 @@ Three invariants worth keeping:
   makes its package uncompilable and the generators then silently *skip* that package rather than
   fixing it. Remove the stale file first, then run `generate-cached` followed by `generate-gob`.
 
+#### Instance pricing (`service/pricing`, `service/ec2/spot_price*.go`)
+
+User docs: `docs/pricing.md`. Two things are easy to break:
+
+- **Spot methods are `Fetch*` so `generate-cached` never wraps them** (`FetchCurrentSpotPrices`,
+  `FetchSpotPriceHistory`, `FetchSpotPriceHistoryByInput`). A Spot price is a live market value, and
+  a window ending at `time.Now()` hashes to a new key on every call. "Current" is
+  `StartTime == EndTime == now` reduced by `LatestSpotPrices`, because AWS adds the point in effect
+  at the window's start.
+- **Every Pricing call is pinned to `pricing.EndpointRegion`** per operation (`PricingRepository.opts`),
+  since the Pricing API exists only in us-east-1, eu-central-1, ap-south-1 and cn-northwest-1 and
+  `GetClient` ignores option functions after the first call. Pinned by
+  `TestPricingCallsArePinnedToAnEndpointRegion`, which reads the SigV4 signing region.
+
 #### Bulk tags (`service/resourcegroupstagging`)
 
 `ResourceGroupsTaggingRepository` reads and writes tags for many resources per call, which is the only

@@ -75,7 +75,7 @@ Services exposing typed, service-specific APIs instead — cost figures, health 
 price lists, savings plans and bulk tags are not resources, so they are fetched through
 their own repositories rather than the `RepoProxy` fanout:
 
-[costexplorer](docs/costexplorer.md), health, pricing, [savingsplans](docs/savingsplans.md),
+[costexplorer](docs/costexplorer.md), health, [pricing](docs/pricing.md), [savingsplans](docs/savingsplans.md),
 resourcegroupstagging
 
 `resourcegroupstagging` is the odd one there: it answers about tags rather than

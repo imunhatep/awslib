@@ -2,6 +2,7 @@ package pricing
 
 import (
 	"encoding/json"
+	"strconv"
 
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/go-errors/errors"
@@ -62,6 +63,18 @@ func (e Ec2Product) GetOnDemandPrice() string {
 	}
 
 	return "N/A"
+}
+
+// GetOnDemandPricePerHour is GetOnDemandPrice as a number, in USD per hour. ok is
+// false when the product has no on-demand term or its price does not parse, so a
+// missing price is not mistaken for a free instance.
+func (e Ec2Product) GetOnDemandPricePerHour() (price float64, ok bool) {
+	price, err := strconv.ParseFloat(e.GetOnDemandPrice(), 64)
+	if err != nil {
+		return 0, false
+	}
+
+	return price, true
 }
 
 func (e Ec2Product) GetReservedPrice(

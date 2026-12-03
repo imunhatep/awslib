@@ -2,6 +2,7 @@ package pricing
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -39,6 +40,48 @@ func (r *PricingRepository) pricingClient() *awspricing.Client {
 
 func (r *PricingRepository) GetRegion() ptypes.AwsRegion {
 	return r.client.GetRegion()
+}
+
+// EndpointRegion returns the region the Pricing API is called in for a client in
+// region: the endpoint closest to it of the few regions the Pricing API serves
+// from (us-east-1, eu-central-1, ap-south-1 and cn-northwest-1 for China), the
+// same choice Karpenter makes. The price list is the same from every endpoint, and
+// the region to price is a filter, so this only decides which endpoint answers.
+//
+// GovCloud and ISO regions are returned unchanged: no Pricing endpoint is known
+// for them, and pinning them into the commercial partition would send their
+// credentials to the wrong one.
+func EndpointRegion(region ptypes.AwsRegion) ptypes.AwsRegion {
+	name := region.String()
+
+	switch {
+	case strings.HasPrefix(name, "us-gov-"), strings.HasPrefix(name, "us-iso"):
+		return region
+	case strings.HasPrefix(name, "cn-"):
+		return "cn-northwest-1"
+	case strings.HasPrefix(name, "eu-"):
+		return "eu-central-1"
+	case strings.HasPrefix(name, "ap-"):
+		return "ap-south-1"
+	default:
+		return "us-east-1"
+	}
+}
+
+// opts pins each Pricing call to EndpointRegion. Per operation rather than on the
+// client, because the generated GetClient caches one SDK client per v3 client and
+// ignores the option functions of later calls. Without it a client in a region
+// with no Pricing endpoint (eu-west-1, say) failed every lookup: the SDK resolved
+// api.pricing.eu-west-1.amazonaws.com, which does not exist.
+func (r *PricingRepository) opts() []func(*awspricing.Options) {
+	region := EndpointRegion(r.client.GetRegion())
+	if region == r.client.GetRegion() {
+		return nil
+	}
+
+	return []func(*awspricing.Options){
+		func(o *awspricing.Options) { o.Region = region.String() },
+	}
 }
 
 func (r *PricingRepository) promLabels(method string, resourceType cfg.ResourceType) prometheus.Labels {
@@ -285,7 +328,7 @@ func (r *PricingRepository) GetInstancePricingByInput(query *awspricing.GetProdu
 			metrics.AwsApiRequests.With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).Inc()
 		}
 
-		output, err := p.NextPage(r.ctx)
+		output, err := p.NextPage(r.ctx, r.opts()...)
 		if err != nil {
 			if metrics.AwsMetricsEnabled {
 				metrics.AwsApiRequestErrors.With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).Inc()

@@ -19,6 +19,8 @@ func init() {
 	gob.Register(RouteTable{})
 	gob.Register(SecurityGroup{})
 	gob.Register(Snapshot{})
+	gob.Register(SpotPrice{})
+	gob.Register(SpotPriceQuery{})
 	gob.Register(Subnet{})
 	gob.Register(TransitGateway{})
 	gob.Register(TransitGatewayAttachment{})
