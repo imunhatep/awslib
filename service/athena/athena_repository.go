@@ -2,6 +2,7 @@ package athena
 
 import (
 	"context"
+	"time"
 
 	awsathena "github.com/aws/aws-sdk-go-v2/service/athena"
 	cfg "github.com/aws/aws-sdk-go-v2/service/configservice/types"
@@ -20,6 +21,15 @@ type AwsClient interface {
 type AthenaRepository struct {
 	ctx    context.Context
 	client *v3.Client
+
+	// queryClient overrides the SDK client used for query executions and workgroup reads;
+	// nil means the client from GetClient. Tests substitute it.
+	queryClient queryAPI
+
+	// pollMin and pollMax bound the delay between two GetQueryExecution polls while a query
+	// runs; zero means DefaultQueryPollMin / DefaultQueryPollMax.
+	pollMin time.Duration
+	pollMax time.Duration
 }
 
 func NewAthenaRepository(ctx context.Context, client *v3.Client) *AthenaRepository {

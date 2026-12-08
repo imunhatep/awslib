@@ -76,3 +76,33 @@ func (r *GlueRepository) ListTablesByInput(query *awsglue.GetTablesInput) ([]Tab
 
 	return tables, nil
 }
+
+// GetTable reads one table definition: its columns, partition keys, storage location and
+// parameters, which is where Athena partition projection is configured.
+func (r *GlueRepository) GetTable(database, name string) (Table, error) {
+	if metrics.AwsMetricsEnabled {
+		metrics.AwsApiRequests.
+			With(r.promLabels("GetTable", cfg.ResourceTypeGlueTable)).
+			Inc()
+	}
+
+	resp, err := r.glueClient().GetTable(r.ctx, &awsglue.GetTableInput{
+		DatabaseName: aws.String(database),
+		Name:         aws.String(name),
+	})
+	if err != nil {
+		if metrics.AwsMetricsEnabled {
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("GetTable", cfg.ResourceTypeGlueTable)).
+				Inc()
+		}
+
+		return Table{}, errors.New(err)
+	}
+
+	if resp.Table == nil {
+		return Table{}, errors.Errorf("GetTable returned no table for %s.%s", database, name)
+	}
+
+	return NewTable(r.client, *resp.Table, map[string]string{}), nil
+}

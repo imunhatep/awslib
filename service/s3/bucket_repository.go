@@ -37,6 +37,10 @@ type AwsClient interface {
 type S3Repository struct {
 	ctx    context.Context
 	client *v3.Client
+
+	// objectsClient overrides the SDK client FetchPrefixUsage lists objects with; nil means the
+	// client from GetClient. Tests substitute it.
+	objectsClient listObjectsAPI
 }
 
 func NewS3Repository(ctx context.Context, client *v3.Client) *S3Repository {

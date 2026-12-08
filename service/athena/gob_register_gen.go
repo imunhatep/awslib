@@ -7,8 +7,21 @@ import "encoding/gob"
 // init registers this package's types with encoding/gob so they can be
 // serialized by the cache handlers. Importing this package is sufficient.
 func init() {
+	gob.Register(Column{})
+	gob.Register(ColumnConstraint{})
 	gob.Register(DataCatalog{})
 	gob.Register(DataCatalogList{})
+	gob.Register(DateProjection{})
+	gob.Register(Domain{})
+	gob.Register(IOConstraint{})
+	gob.Register(IOPlan{})
+	gob.Register(IOTable{})
+	gob.Register(Marker{})
+	gob.Register(Projection{})
+	gob.Register(QueryFailedError{})
+	gob.Register(QueryResults{})
+	gob.Register(Range{})
+	gob.Register(TableName{})
 	gob.Register(WorkGroup{})
 	gob.Register(WorkGroupList{})
 }

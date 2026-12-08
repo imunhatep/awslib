@@ -61,6 +61,12 @@ const (
 	// log events, not a resource: deliberately absent from ResourceTypeList.
 	ResourceTypeCloudWatchLogsQuery awscfg.ResourceType = "AWS::Logs::Query"
 
+	// ResourceTypeAthenaQuery labels Athena query calls (StartQueryExecution,
+	// GetQueryExecution, GetQueryResults, StopQueryExecution, GetWorkGroup). Like
+	// a Logs Insights query it is an answer, not a resource: deliberately absent
+	// from ResourceTypeList.
+	ResourceTypeAthenaQuery awscfg.ResourceType = "AWS::Athena::Query"
+
 	// CloudFront SaaS Manager (multi-tenant distributions). ListDistributionTenants
 	// returns summaries; the full tenant only comes back from a Get, so the two are
 	// tracked as distinct resource types.

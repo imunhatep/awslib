@@ -9,4 +9,5 @@ import "encoding/gob"
 func init() {
 	gob.Register(Bucket{})
 	gob.Register(BucketList{})
+	gob.Register(PrefixUsage{})
 }

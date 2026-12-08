@@ -466,6 +466,17 @@ and are wrapped by the generated cache, `*Async` streams `QueryRow`s. `StartQuer
 Pinned by `insights_repository_test.go`, which fakes the SDK client through the unexported
 `insightsAPI` interface.
 
+#### Athena queries (`service/athena/query_*.go`, `explain_io.go`, `projection.go`)
+
+User docs: `docs/athena.md`. Modelled on Logs Insights: `RunQuery` starts, polls and reads; `StartQuery`/`WaitForQuery`/`ReadQueryResults`/`StopQuery` are the handle-based split; none is `Get*`/`List*`, so `generate-cached` never wraps them. Things that are easy to break:
+
+- **Only `SUCCEEDED` returns a nil error**; `FAILED`/`CANCELLED` are a `*QueryFailedError` carrying `DataScannedBytes` (billed even on failure). An abandoned query (context ended, poll failed) is stopped on a detached context; a failed one is not.
+- **The DML header row is dropped only when it equals the column names** (`isHeaderRow`).
+- **`ExplainIO` prefixes `EXPLAIN (TYPE IO, FORMAT JSON) `** and parses the joined result rows. `ParseIOPlan` takes both the Trino (`constraint.columnConstraints`) and the older top-level `columnConstraints` shape. Not yet checked against a live Athena response.
+- **`DateProjection.Values` compares partition values as strings**, the way the engine compares a varchar partition column. Do not "improve" it into parsing the constraint's markers as dates: prefix bounds such as `'2026/08/14'` do not parse, and string order is what decides which partitions Athena reads. `javaDateLayout` refuses digits and `_` in a format, which a Go layout would read as fields.
+- **`s3.FetchPrefixUsage` stops past `stopAbove`** and follows one region redirect (`X-Amz-Bucket-Region`), per operation, since `GetClient` ignores later option functions.
+- Metrics are labelled `cfg.ResourceTypeAthenaQuery` (label-only). The test seams are the unexported `queryAPI` (`AthenaRepository.queryClient`) and `listObjectsAPI` (`S3Repository.objectsClient`).
+
 #### CloudTrail lookups (`service/cloudtrail`)
 
 - **`ListEventsByLookupCached(dc, lookup)` is the CloudTrail cache**, older than code generation

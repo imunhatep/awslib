@@ -30,6 +30,20 @@ func (r *GlueRepository) WithCache(dc *cache.DataCache) *GlueRepositoryCached {
 	}
 }
 
+// GetTable returns cached results when available, otherwise delegates to the underlying repository.
+func (c *GlueRepositoryCached) GetTable(database string, name string) (Table, error) {
+	cacheKey := cache.Key("GetTable", database, name)
+	var cached Table
+	if c.cache.Read(cacheKey, &cached) {
+		return cached, nil
+	}
+	r0, r1 := c.repo.GetTable(database, name)
+	if r1 == nil {
+		_ = c.cache.Write(cacheKey, r0)
+	}
+	return r0, r1
+}
+
 // ListDatabaseAll returns cached results when available, otherwise delegates to the underlying repository.
 func (c *GlueRepositoryCached) ListDatabaseAll() ([]Database, error) {
 	cacheKey := cache.Key("ListDatabaseAll")
