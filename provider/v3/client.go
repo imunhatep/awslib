@@ -2,6 +2,7 @@ package v3
 
 import (
 	"context"
+	"slices"
 	"sync"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -9,6 +10,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/sts"
 	"github.com/go-errors/errors"
 	"github.com/imunhatep/awslib/provider/types"
+	"github.com/imunhatep/awslib/ratelimit"
 )
 
 // Client represents an AWS client - acts as config holder and service cache
@@ -27,6 +29,11 @@ type Client struct {
 
 	// cached sts client for metadata
 	stsClient *sts.Client
+
+	// limiter, when limiterSet, replaces ratelimit.Default for this client; see
+	// WithRateLimiter.
+	limiter    *ratelimit.Limiter
+	limiterSet bool
 }
 
 // NewClient creates a new AWS client
@@ -108,9 +115,42 @@ func (c *Client) ReportFailure(err error) bool {
 	return true
 }
 
-// Config returns the AWS config for service creation
+// Config returns the AWS config for service creation, with the client-side rate
+// limiter installed: every service client built from it waits for the limiter
+// before each request attempt, retries included, so the account's API quotas are
+// never taken by more than the limiter's share. See package ratelimit.
+//
+// The limiter is resolved per request, so ratelimit.SetDefault at startup applies
+// to clients built before it.
 func (c *Client) Config() aws.Config {
-	return c.cfg
+	cfg := c.cfg.Copy()
+	// a fresh slice: Copy shares the backing array, and appending to it in place
+	// would race between clients copied from one base config
+	cfg.APIOptions = append(slices.Clone(c.cfg.APIOptions), ratelimit.Middleware(
+		c.rateLimiter,
+		func() string { return c.accountID.String() },
+		func() string { return c.region.String() },
+	))
+
+	return cfg
+}
+
+// WithRateLimiter gives this client its own limiter instead of ratelimit.Default;
+// nil disables client-side rate limiting for it. Set it before the client is
+// shared or used.
+func (c *Client) WithRateLimiter(limiter *ratelimit.Limiter) *Client {
+	c.limiter = limiter
+	c.limiterSet = true
+
+	return c
+}
+
+func (c *Client) rateLimiter() *ratelimit.Limiter {
+	if c.limiterSet {
+		return c.limiter
+	}
+
+	return ratelimit.Default()
 }
 
 // CacheService stores a service client (used internally by service packages)
@@ -133,7 +173,8 @@ func (c *Client) GetAccountID() types.AwsAccountID {
 	return c.accountID
 }
 
-// GetConfig returns the underlying AWS config
+// GetConfig returns the underlying AWS config, without the rate limiter that
+// Config installs. Build service clients from Config.
 func (c *Client) GetConfig() aws.Config {
 	return c.cfg
 }

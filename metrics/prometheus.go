@@ -21,6 +21,8 @@ var (
 	AwsResourceCacheWrite         *prometheus.CounterVec
 	AwsResourceCacheHit           *prometheus.CounterVec
 	AwsResourceCacheError         *prometheus.CounterVec
+	AwsRateLimitWaits             *prometheus.CounterVec
+	AwsRateLimitWaitSeconds       *prometheus.CounterVec
 )
 
 // InitMetrics initialize Prometheus metrics
@@ -127,6 +129,24 @@ func InitMetrics(subsystem string) {
 		[]string{"ns", "name", "store"},
 	)
 
+	AwsRateLimitWaits = prometheus.NewCounterVec(
+		prometheus.CounterOpts{
+			Subsystem: subsystem,
+			Name:      "api_rate_limit_wait_count",
+			Help:      "number of aws api request attempts delayed by the client-side rate limiter",
+		},
+		[]string{"account_id", "region", "service", "operation"},
+	)
+
+	AwsRateLimitWaitSeconds = prometheus.NewCounterVec(
+		prometheus.CounterOpts{
+			Subsystem: subsystem,
+			Name:      "api_rate_limit_wait_seconds",
+			Help:      "total time aws api request attempts waited for the client-side rate limiter",
+		},
+		[]string{"account_id", "region", "service", "operation"},
+	)
+
 	// repository
 	prometheus.MustRegister(AwsApiRequests)
 	prometheus.MustRegister(AwsApiRequestErrors)
@@ -145,4 +165,8 @@ func InitMetrics(subsystem string) {
 	prometheus.MustRegister(AwsResourceCacheWrite)
 	prometheus.MustRegister(AwsResourceCacheHit)
 	prometheus.MustRegister(AwsResourceCacheError)
+
+	// rate limiter
+	prometheus.MustRegister(AwsRateLimitWaits)
+	prometheus.MustRegister(AwsRateLimitWaitSeconds)
 }

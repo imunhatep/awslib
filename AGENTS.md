@@ -70,6 +70,37 @@ The library is built in layers, from low-level SDK access up to a parallel cross
     local fake STS.
 - `provider/types/resources.go` defines the core value types: `AwsAccountID`, `AwsRegion`, `RoleArn`.
 
+### 1a. Client-side rate limiting (`ratelimit/`)
+
+AWS API quotas are per account (per region for regional services) and shared with
+everything else in the account. A scan that calls an API as fast as the SDK allows takes
+the whole quota and throttles the account owner's own workloads — EMR Serverless
+`GetJobRun`, one call per job run, starved a team's job orchestration this way. So every
+request waits for a token first:
+
+- `Client.Config()` returns the config with `ratelimit.Middleware` installed (a copy:
+  the base config's `APIOptions` are cloned, never appended in place). Every generated
+  `clients/*/GetClient` builds from it, so every service is covered. `GetConfig()` stays
+  the raw config. STS (`Client.Sts()`) is not limited.
+- The middleware runs in the Finalize step **after `Retry`**, so every attempt waits:
+  a retry draws from the same quota as the request it repeats.
+- `ratelimit.Default()` is a process-wide `Limiter` (one per process, because the quota
+  is the account's). `ratelimit.SetDefault(l)` replaces it at startup; `nil` disables
+  limiting. `Client.WithRateLimiter(l)` overrides it for one client.
+- `Config.Share` (default `DefaultShare` = 0.5) is the fraction of each documented quota
+  the library may use. `Config.Fallback` (default 10 rps / burst 20, before the share)
+  covers operations AWS documents no limit for.
+- `DefaultLimits()` (`ratelimit/limits.go`) is the table of documented quotas, keyed by
+  the SDK `ServiceID` and operation name, each service citing its AWS doc page. A
+  service may have a `Shared` bucket every request also draws from (RDS, Route 53, EMR,
+  ELBv2), `Read`/`Write` defaults by operation prefix, and per-operation entries; a
+  `Bucket` name groups operations that share one (ECS cluster/service reads, Lambda
+  control plane). `Global` services (IAM, Route 53, CloudFront, …) key by account only.
+  Where a quota differs by region the lowest value is used.
+  `TestDefaultLimitsKeyedBySdkServiceID` fails on a key that is not a real `ServiceID`.
+- Metrics: `api_rate_limit_wait_count` / `api_rate_limit_wait_seconds`
+  (`account_id`, `region`, `service`, `operation`), recorded when a wait exceeds 1ms.
+
 ### 2. Service layer — repositories & entities (`service/`)
 
 Each AWS service has a package under `service/<name>/` (ec2, s3, rds, ...). Within a package:
