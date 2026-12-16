@@ -59,15 +59,11 @@ func (r *SecretManagerRepository) ListSecretsByInput(query *awssecrets.ListSecre
 
 	p := awssecrets.NewListSecretsPaginator(r.smClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListSecretsByInput", cfg.ResourceTypeSecret)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListSecretsByInput", cfg.ResourceTypeSecret)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListSecretsByInput", cfg.ResourceTypeSecret)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListSecretsByInput", cfg.ResourceTypeSecret)).Inc()
 
 			return secrets, errors.New(err)
 		}
@@ -78,15 +74,13 @@ func (r *SecretManagerRepository) ListSecretsByInput(query *awssecrets.ListSecre
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListSecretsByInput", cfg.ResourceTypeSecret)).
-			Add(float64(len(secrets)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListSecretsByInput", cfg.ResourceTypeSecret)).
+		Add(float64(len(secrets)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListSecretsByInput", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListSecretsByInput", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return secrets, nil
 }
@@ -94,15 +88,11 @@ func (r *SecretManagerRepository) ListSecretsByInput(query *awssecrets.ListSecre
 func (r *SecretManagerRepository) DescribeSecret(query *awssecrets.DescribeSecretInput) (*SecretEntry, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Inc()
 
 	secretOutput, err := r.smClient().DescribeSecret(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Inc()
 
 		return nil, errors.New(err)
 	}
@@ -113,11 +103,9 @@ func (r *SecretManagerRepository) DescribeSecret(query *awssecrets.DescribeSecre
 
 	secret := NewSecretEntry(r.client, secretOutput)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return &secret, nil
 }
@@ -127,15 +115,11 @@ func (r *SecretManagerRepository) CreateSecret(secretInput *awssecrets.CreateSec
 
 	secretInput.ForceOverwriteReplicaSecret = false
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("CreateSecret", cfg.ResourceTypeSecret)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("CreateSecret", cfg.ResourceTypeSecret)).Inc()
 
 	createSecretOutput, err := r.smClient().CreateSecret(r.ctx, secretInput)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("CreateSecret", cfg.ResourceTypeSecret)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("CreateSecret", cfg.ResourceTypeSecret)).Inc()
 
 		return nil, errors.New(err)
 	}
@@ -143,25 +127,19 @@ func (r *SecretManagerRepository) CreateSecret(secretInput *awssecrets.CreateSec
 	query := &awssecrets.DescribeSecretInput{SecretId: createSecretOutput.ARN}
 	describeSecretOutput, err := r.smClient().DescribeSecret(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Add(1)
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Add(1)
 
 	// secret entry
 	secret := NewSecretEntry(r.client, describeSecretOutput)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("CreateSecret", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("CreateSecret", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return &secret, nil
 }
@@ -169,17 +147,13 @@ func (r *SecretManagerRepository) CreateSecret(secretInput *awssecrets.CreateSec
 func (r *SecretManagerRepository) UpdateSecret(input *awssecrets.UpdateSecretInput) (*SecretEntry, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("UpdateSecret", cfg.ResourceTypeSecret)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("UpdateSecret", cfg.ResourceTypeSecret)).
+		Inc()
 
 	updateSecretOutput, err := r.smClient().UpdateSecret(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("UpdateSecret", cfg.ResourceTypeSecret)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("UpdateSecret", cfg.ResourceTypeSecret)).Inc()
 
 		return nil, errors.New(err)
 	}
@@ -187,25 +161,19 @@ func (r *SecretManagerRepository) UpdateSecret(input *awssecrets.UpdateSecretInp
 	query := &awssecrets.DescribeSecretInput{SecretId: updateSecretOutput.ARN}
 	describeSecretOutput, err := r.smClient().DescribeSecret(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Add(1)
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeSecret", cfg.ResourceTypeSecret)).Add(1)
 
 	// secret entry
 	secretUpdated := NewSecretEntry(r.client, describeSecretOutput)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("UpdateSecret", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("UpdateSecret", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return &secretUpdated, nil
 }
@@ -213,26 +181,20 @@ func (r *SecretManagerRepository) UpdateSecret(input *awssecrets.UpdateSecretInp
 func (r *SecretManagerRepository) DeleteSecretByInput(input *awssecrets.DeleteSecretInput) error {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DeleteSecret", cfg.ResourceTypeSecret)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DeleteSecret", cfg.ResourceTypeSecret)).
+		Inc()
 
 	_, err := r.smClient().DeleteSecret(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DeleteSecret", cfg.ResourceTypeSecret)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DeleteSecret", cfg.ResourceTypeSecret)).Inc()
 
 		return errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteSecret", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteSecret", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return nil
 }
@@ -249,28 +211,22 @@ func (r *SecretManagerRepository) CreateSecretTags(input *awssecrets.TagResource
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("CreateSecretTags", cfg.ResourceTypeSecret)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("CreateSecretTags", cfg.ResourceTypeSecret)).
+		Inc()
 
 	output, err := r.smClient().TagResource(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("CreateSecretTags", cfg.ResourceTypeSecret)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("CreateSecretTags", cfg.ResourceTypeSecret)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("CreateSecretTags", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("CreateSecretTags", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }
@@ -286,28 +242,22 @@ func (r *SecretManagerRepository) DeleteSecretTags(input *awssecrets.UntagResour
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DeleteSecretTags", cfg.ResourceTypeSecret)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DeleteSecretTags", cfg.ResourceTypeSecret)).
+		Inc()
 
 	output, err := r.smClient().UntagResource(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DeleteSecretTags", cfg.ResourceTypeSecret)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DeleteSecretTags", cfg.ResourceTypeSecret)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteSecretTags", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteSecretTags", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }
@@ -325,28 +275,22 @@ func (r *SecretManagerRepository) DeleteSecretTags(input *awssecrets.UntagResour
 func (r *SecretManagerRepository) RemoveRegionsFromReplication(input *awssecrets.RemoveRegionsFromReplicationInput) (*awssecrets.RemoveRegionsFromReplicationOutput, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("RemoveRegionsFromReplication", cfg.ResourceTypeSecret)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("RemoveRegionsFromReplication", cfg.ResourceTypeSecret)).
+		Inc()
 
 	output, err := r.smClient().RemoveRegionsFromReplication(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("RemoveRegionsFromReplication", cfg.ResourceTypeSecret)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("RemoveRegionsFromReplication", cfg.ResourceTypeSecret)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("RemoveRegionsFromReplication", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("RemoveRegionsFromReplication", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }
@@ -361,28 +305,22 @@ func (r *SecretManagerRepository) RemoveRegionsFromReplication(input *awssecrets
 func (r *SecretManagerRepository) RestoreSecret(input *awssecrets.RestoreSecretInput) (*awssecrets.RestoreSecretOutput, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("RestoreSecret", cfg.ResourceTypeSecret)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("RestoreSecret", cfg.ResourceTypeSecret)).
+		Inc()
 
 	output, err := r.smClient().RestoreSecret(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("RestoreSecret", cfg.ResourceTypeSecret)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("RestoreSecret", cfg.ResourceTypeSecret)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("RestoreSecret", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("RestoreSecret", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }

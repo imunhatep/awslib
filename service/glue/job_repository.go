@@ -24,19 +24,15 @@ func (r *GlueRepository) ListJobsByInput(query *awsglue.GetJobsInput) ([]Job, er
 	start := time.Now()
 	var databases []Job
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("GetJobs", cfg.ResourceTypeGlueJob)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("GetJobs", cfg.ResourceTypeGlueJob)).
+		Inc()
 
 	resp, err := r.glueClient().GetJobs(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("GetDatabases", cfg.ResourceTypeGlueJob)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("GetDatabases", cfg.ResourceTypeGlueJob)).
+			Inc()
 
 		return databases, errors.New(err)
 	}
@@ -45,15 +41,13 @@ func (r *GlueRepository) ListJobsByInput(query *awsglue.GetJobsInput) ([]Job, er
 		databases = append(databases, NewJob(r.client, job, map[string]string{}))
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetDatabases", cfg.ResourceTypeGlueJob)).
-			Add(float64(len(databases)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetDatabases", cfg.ResourceTypeGlueJob)).
+		Add(float64(len(databases)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListJobsByInput", cfg.ResourceTypeGlueJob)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListJobsByInput", cfg.ResourceTypeGlueJob)).
+		Observe(time.Since(start).Seconds())
 
 	return databases, nil
 }

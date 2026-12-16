@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListSecurityGroupsByInput(describeInput *ec2.DescribeSec
 
 	p := ec2.NewDescribeSecurityGroupsPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeSecurityGroups", cfg.ResourceTypeSecurityGroup)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeSecurityGroups", cfg.ResourceTypeSecurityGroup)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeSecurityGroups", cfg.ResourceTypeSecurityGroup)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeSecurityGroups", cfg.ResourceTypeSecurityGroup)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListSecurityGroupsByInput(describeInput *ec2.DescribeSec
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeSecurityGroups", cfg.ResourceTypeSecurityGroup)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeSecurityGroups", cfg.ResourceTypeSecurityGroup)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListSecurityGroupsByInput", cfg.ResourceTypeSecurityGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListSecurityGroupsByInput", cfg.ResourceTypeSecurityGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

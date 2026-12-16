@@ -65,15 +65,13 @@ func (r *CloudFrontRepository) ListDistributionTenantsByInput(query *awscf.ListD
 		tenants = append(tenants, tenant)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListDistributionTenants", ccfg.ResourceTypeCloudFrontDistributionTenantSummary)).
-			Add(float64(len(tenants)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListDistributionTenants", ccfg.ResourceTypeCloudFrontDistributionTenantSummary)).
+		Add(float64(len(tenants)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListDistributionTenantsByInput", ccfg.ResourceTypeCloudFrontDistributionTenantSummary)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListDistributionTenantsByInput", ccfg.ResourceTypeCloudFrontDistributionTenantSummary)).
+		Observe(time.Since(start).Seconds())
 
 	return tenants, nil
 }
@@ -83,15 +81,11 @@ func (r *CloudFrontRepository) listDistributionTenantSummaries(query *awscf.List
 
 	p := awscf.NewListDistributionTenantsPaginator(r.cloudFrontClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListDistributionTenants", ccfg.ResourceTypeCloudFrontDistributionTenantSummary)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListDistributionTenants", ccfg.ResourceTypeCloudFrontDistributionTenantSummary)).Inc()
 
 		output, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListDistributionTenants", ccfg.ResourceTypeCloudFrontDistributionTenantSummary)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListDistributionTenants", ccfg.ResourceTypeCloudFrontDistributionTenantSummary)).Inc()
 
 			return nil, classifyErr(err)
 		}
@@ -117,15 +111,11 @@ func (r *CloudFrontRepository) getDistributionTenant(query *awscf.GetDistributio
 		return nil, errors.New("Identifier cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 	output, err := r.cloudFrontClient().GetDistributionTenant(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -143,15 +133,13 @@ func (r *CloudFrontRepository) getDistributionTenant(query *awscf.GetDistributio
 
 	tenant := NewDistributionTenant(r.client, read, aws.ToString(output.ETag))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).
-			Inc()
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).
+		Inc()
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetDistributionTenantByInput", ccfg.ResourceTypeCloudFrontDistributionTenant)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetDistributionTenantByInput", ccfg.ResourceTypeCloudFrontDistributionTenant)).
+		Observe(time.Since(start).Seconds())
 
 	return &tenant, nil
 }
@@ -173,17 +161,13 @@ func (r *CloudFrontRepository) GetDistributionTenantByDomain(domain string) (*Di
 		return nil, errors.New("Domain cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetDistributionTenantByDomain", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetDistributionTenantByDomain", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 	output, err := r.cloudFrontClient().GetDistributionTenantByDomain(r.ctx, &awscf.GetDistributionTenantByDomainInput{
 		Domain: aws.String(domain),
 	})
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetDistributionTenantByDomain", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetDistributionTenantByDomain", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -199,15 +183,13 @@ func (r *CloudFrontRepository) GetDistributionTenantByDomain(domain string) (*Di
 
 	tenant := NewDistributionTenant(r.client, tagged, aws.ToString(output.ETag))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetDistributionTenantByDomain", ccfg.ResourceTypeCloudFrontDistributionTenant)).
-			Inc()
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetDistributionTenantByDomain", ccfg.ResourceTypeCloudFrontDistributionTenant)).
+		Inc()
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetDistributionTenantByDomain", ccfg.ResourceTypeCloudFrontDistributionTenant)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetDistributionTenantByDomain", ccfg.ResourceTypeCloudFrontDistributionTenant)).
+		Observe(time.Since(start).Seconds())
 
 	return &tenant, nil
 }
@@ -249,26 +231,20 @@ func (r *CloudFrontRepository) GetManagedCertificateDetails(identifier string) (
 		return nil, errors.New("Identifier cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetManagedCertificateDetails", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetManagedCertificateDetails", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 	output, err := r.cloudFrontClient().GetManagedCertificateDetails(r.ctx, &awscf.GetManagedCertificateDetailsInput{
 		Identifier: aws.String(identifier),
 	}, func(o *awscf.Options) { o.RetryMaxAttempts = certificateFetchMaxAttempts })
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetManagedCertificateDetails", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetManagedCertificateDetails", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 		return nil, classifyErr(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetManagedCertificateDetails", ccfg.ResourceTypeCloudFrontDistributionTenant)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetManagedCertificateDetails", ccfg.ResourceTypeCloudFrontDistributionTenant)).
+		Observe(time.Since(start).Seconds())
 
 	return output.ManagedCertificateDetails, nil
 }
@@ -356,15 +332,11 @@ func (r *CloudFrontRepository) CreateDistributionTenant(input *awscf.CreateDistr
 		return nil, errors.New("Domains cannot be empty: a tenant must serve at least one domain")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("CreateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("CreateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 	output, err := r.cloudFrontClient().CreateDistributionTenant(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("CreateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("CreateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -380,11 +352,9 @@ func (r *CloudFrontRepository) CreateDistributionTenant(input *awscf.CreateDistr
 
 	tenant := NewDistributionTenant(r.client, created, aws.ToString(output.ETag))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("CreateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("CreateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).
+		Observe(time.Since(start).Seconds())
 
 	return &tenant, nil
 }
@@ -430,15 +400,11 @@ func (r *CloudFrontRepository) updateDistributionTenant(input *awscf.UpdateDistr
 		return nil, errors.New("IfMatch cannot be empty: updates require the current ETag")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("UpdateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("UpdateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 	output, err := r.cloudFrontClient().UpdateDistributionTenant(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("UpdateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("UpdateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -452,11 +418,9 @@ func (r *CloudFrontRepository) updateDistributionTenant(input *awscf.UpdateDistr
 
 	tenant := NewDistributionTenant(r.client, updated, aws.ToString(output.ETag))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("UpdateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("UpdateDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).
+		Observe(time.Since(start).Seconds())
 
 	return &tenant, nil
 }
@@ -532,24 +496,18 @@ func (r *CloudFrontRepository) DeleteDistributionTenantByInput(input *awscf.Dele
 		return errors.New("IfMatch cannot be empty: deletes require the current ETag")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DeleteDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DeleteDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 	_, err := r.cloudFrontClient().DeleteDistributionTenant(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DeleteDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DeleteDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).Inc()
 
 		return classifyErr(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteDistributionTenant", ccfg.ResourceTypeCloudFrontDistributionTenant)).
+		Observe(time.Since(start).Seconds())
 
 	return nil
 }

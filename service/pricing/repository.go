@@ -324,15 +324,11 @@ func (r *PricingRepository) GetInstancePricingByInput(query *awspricing.GetProdu
 
 	p := awspricing.NewGetProductsPaginator(r.pricingClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).Inc()
 
 		output, err := p.NextPage(r.ctx, r.opts()...)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).Inc()
 
 			return priceList, errors.New(err)
 		}
@@ -340,15 +336,13 @@ func (r *PricingRepository) GetInstancePricingByInput(query *awspricing.GetProdu
 		priceList = append(priceList, output.PriceList...)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).
-			Add(float64(len(priceList)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).
+		Add(float64(len(priceList)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetProducts", cfg.ResourceTypeInstance)).
+		Observe(time.Since(start).Seconds())
 
 	return priceList, nil
 }

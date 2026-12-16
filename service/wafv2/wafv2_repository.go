@@ -132,21 +132,15 @@ func (r *Wafv2Repository) promLabels(method string, resourceType cfg.ResourceTyp
 }
 
 func (r *Wafv2Repository) countRequest(method string, resourceType cfg.ResourceType) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels(method, resourceType)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels(method, resourceType)).Inc()
 }
 
 func (r *Wafv2Repository) countError(method string, resourceType cfg.ResourceType) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequestErrors.With(r.promLabels(method, resourceType)).Inc()
-	}
+	metrics.AwsApiRequestErrors.With(r.promLabels(method, resourceType)).Inc()
 }
 
 func (r *Wafv2Repository) countFetched(method string, resourceType cfg.ResourceType, n int) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels(method, resourceType)).Add(float64(n))
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels(method, resourceType)).Add(float64(n))
 }
 
 // classifyErr maps WAFNonexistentItemException onto ErrNotFound, keeping the

@@ -25,19 +25,15 @@ func (r *Ec2Repository) ListImagesByInput(describeInput *ec2.DescribeImagesInput
 
 	p := ec2.NewDescribeImagesPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeImages", ccfg.ResourceTypeEc2Image)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeImages", ccfg.ResourceTypeEc2Image)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeImages", ccfg.ResourceTypeEc2Image)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeImages", ccfg.ResourceTypeEc2Image)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -47,17 +43,13 @@ func (r *Ec2Repository) ListImagesByInput(describeInput *ec2.DescribeImagesInput
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeImages", ccfg.ResourceTypeEc2Image)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeImages", ccfg.ResourceTypeEc2Image)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListImagesByInput", ccfg.ResourceTypeEc2Image)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListImagesByInput", ccfg.ResourceTypeEc2Image)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

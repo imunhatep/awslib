@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListRouteTablesByInput(describeInput *ec2.DescribeRouteT
 
 	p := ec2.NewDescribeRouteTablesPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeRouteTables", cfg.ResourceTypeRouteTable)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeRouteTables", cfg.ResourceTypeRouteTable)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeRouteTables", cfg.ResourceTypeRouteTable)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeRouteTables", cfg.ResourceTypeRouteTable)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListRouteTablesByInput(describeInput *ec2.DescribeRouteT
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeRouteTables", cfg.ResourceTypeRouteTable)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeRouteTables", cfg.ResourceTypeRouteTable)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListRouteTablesByInput", cfg.ResourceTypeRouteTable)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListRouteTablesByInput", cfg.ResourceTypeRouteTable)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

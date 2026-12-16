@@ -19,19 +19,15 @@ func (r *RdsRepository) ListDbInstancesByInput(query *awsrds.DescribeDBInstances
 
 	p := awsrds.NewDescribeDBInstancesPaginator(r.rdsClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeDBInstances", cfg.ResourceTypeDBInstance)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeDBInstances", cfg.ResourceTypeDBInstance)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeDBInstances", cfg.ResourceTypeDBInstance)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeDBInstances", cfg.ResourceTypeDBInstance)).
+				Inc()
 
 			return instances, errors.New(err)
 		}
@@ -42,15 +38,13 @@ func (r *RdsRepository) ListDbInstancesByInput(query *awsrds.DescribeDBInstances
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeDBInstances", cfg.ResourceTypeDBInstance)).
-			Add(float64(len(instances)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeDBInstances", cfg.ResourceTypeDBInstance)).
+		Add(float64(len(instances)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListDbInstancesByInput", cfg.ResourceTypeDBInstance)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListDbInstancesByInput", cfg.ResourceTypeDBInstance)).
+		Observe(time.Since(start).Seconds())
 
 	return instances, nil
 }

@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListVolumesByInput(describeInput *ec2.DescribeVolumesInp
 
 	p := ec2.NewDescribeVolumesPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeVolumes", cfg.ResourceTypeVolume)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeVolumes", cfg.ResourceTypeVolume)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeVolumes", cfg.ResourceTypeVolume)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeVolumes", cfg.ResourceTypeVolume)).
+				Inc()
 
 			return volumes, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListVolumesByInput(describeInput *ec2.DescribeVolumesInp
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeVolumes", cfg.ResourceTypeVolume)).
-			Add(float64(len(volumes)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeVolumes", cfg.ResourceTypeVolume)).
+		Add(float64(len(volumes)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListVolumesByInput", cfg.ResourceTypeVolume)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListVolumesByInput", cfg.ResourceTypeVolume)).
+		Observe(time.Since(start).Seconds())
 
 	return volumes, nil
 }
@@ -67,28 +59,22 @@ func (r *Ec2Repository) DeleteVolume(deleteInput *ec2.DeleteVolumeInput) (*ec2.D
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DeleteVolume", cfg.ResourceTypeVolume)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DeleteVolume", cfg.ResourceTypeVolume)).
+		Inc()
 
 	deleteVolumeOutput, err := r.ec2Client().DeleteVolume(r.ctx, deleteInput)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DeleteVolume", cfg.ResourceTypeVolume)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DeleteVolume", cfg.ResourceTypeVolume)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteVolume", cfg.ResourceTypeVolume)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteVolume", cfg.ResourceTypeVolume)).
+		Observe(time.Since(start).Seconds())
 
 	return deleteVolumeOutput, nil
 }
@@ -100,28 +86,22 @@ func (r *Ec2Repository) CreateVolumeTags(tagsInput *ec2.CreateTagsInput) (*ec2.C
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("CreateTags", cfg.ResourceTypeVolume)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("CreateTags", cfg.ResourceTypeVolume)).
+		Inc()
 
 	output, err := r.ec2Client().CreateTags(r.ctx, tagsInput)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("CreateTags", cfg.ResourceTypeVolume)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("CreateTags", cfg.ResourceTypeVolume)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("CreateVolumeTags", cfg.ResourceTypeVolume)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("CreateVolumeTags", cfg.ResourceTypeVolume)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }
@@ -133,28 +113,22 @@ func (r *Ec2Repository) DeleteVolumeTags(tagsInput *ec2.DeleteTagsInput) (*ec2.D
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DeleteVolumeTags", cfg.ResourceTypeVolume)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DeleteTags", cfg.ResourceTypeVolume)).
+		Inc()
 
 	output, err := r.ec2Client().DeleteTags(r.ctx, tagsInput)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DeleteVolumeTags", cfg.ResourceTypeVolume)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DeleteTags", cfg.ResourceTypeVolume)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteVolumeTags", cfg.ResourceTypeVolume)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteVolumeTags", cfg.ResourceTypeVolume)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }

@@ -61,15 +61,11 @@ func (r *LambdaRepository) ListFunctionsByInput(query *awslambda.ListFunctionsIn
 
 	p := awslambda.NewListFunctionsPaginator(r.lambdaClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListFunctions", cfg.ResourceTypeFunction)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListFunctions", cfg.ResourceTypeFunction)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListFunctions", cfg.ResourceTypeFunction)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListFunctions", cfg.ResourceTypeFunction)).Inc()
 
 			return functions, errors.New(err)
 		}
@@ -86,23 +82,19 @@ func (r *LambdaRepository) ListFunctionsByInput(query *awslambda.ListFunctionsIn
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListFunctions", cfg.ResourceTypeFunction)).
-			Add(float64(len(functions)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListFunctions", cfg.ResourceTypeFunction)).
+		Add(float64(len(functions)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListFunctionsByInput", cfg.ResourceTypeFunction)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListFunctionsByInput", cfg.ResourceTypeFunction)).
+		Observe(time.Since(start).Seconds())
 
 	return functions, nil
 }
 
 func (r *LambdaRepository) ListFunctionTags(fn types.FunctionConfiguration) (map[string]string, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListFunctionTags", cfg.ResourceTypeFunction)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListFunctionTags", cfg.ResourceTypeFunction)).Inc()
 
 	tagOutput, err := r.lambdaClient().ListTags(r.ctx, &awslambda.ListTagsInput{Resource: fn.FunctionArn})
 

@@ -61,23 +61,17 @@ func (r *SqsRepository) ListQueuesByInput(query *awssqs.ListQueuesInput) ([]Queu
 	start := time.Now()
 	var queues []Queue
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListQueues", cfg.ResourceTypeQueue)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListQueues", cfg.ResourceTypeQueue)).Inc()
 
 	resp, err := r.sqsClient().ListQueues(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ListQueues", cfg.ResourceTypeQueue)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ListQueues", cfg.ResourceTypeQueue)).Inc()
 
 		return queues, errors.New(err)
 	}
 
 	for _, queueUrl := range resp.QueueUrls {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetQueueAttributes", cfg.ResourceTypeQueue)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetQueueAttributes", cfg.ResourceTypeQueue)).Inc()
 
 		queueQuery := &awssqs.GetQueueAttributesInput{
 			QueueUrl:       &queueUrl,
@@ -87,9 +81,7 @@ func (r *SqsRepository) ListQueuesByInput(query *awssqs.ListQueuesInput) ([]Queu
 		attrsOutput, err := r.sqsClient().GetQueueAttributes(r.ctx, queueQuery)
 
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetQueueAttributes", cfg.ResourceTypeQueue)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetQueueAttributes", cfg.ResourceTypeQueue)).Inc()
 
 			return queues, errors.New(err)
 		}
@@ -104,23 +96,19 @@ func (r *SqsRepository) ListQueuesByInput(query *awssqs.ListQueuesInput) ([]Queu
 		queues = append(queues, queue)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListQueues", cfg.ResourceTypeQueue)).
-			Add(float64(len(queues)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListQueues", cfg.ResourceTypeQueue)).
+		Add(float64(len(queues)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListQueuesByInput", cfg.ResourceTypeQueue)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListQueuesByInput", cfg.ResourceTypeQueue)).
+		Observe(time.Since(start).Seconds())
 
 	return queues, nil
 }
 
 func (r *SqsRepository) GetQueueTags(queueUrl string) (map[string]string, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeQueue)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeQueue)).Inc()
 
 	tagOutput, err := r.sqsClient().ListQueueTags(r.ctx, &awssqs.ListQueueTagsInput{QueueUrl: &queueUrl})
 

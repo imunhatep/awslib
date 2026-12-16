@@ -19,15 +19,11 @@ func (r *BatchRepository) ListJobQueueByInput(query *batch.DescribeJobQueuesInpu
 
 	p := batch.NewDescribeJobQueuesPaginator(r.batchClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeJobQueues", cfg.ResourceTypeBatchJobQueue)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeJobQueues", cfg.ResourceTypeBatchJobQueue)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeJobQueues", cfg.ResourceTypeBatchJobQueue)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeJobQueues", cfg.ResourceTypeBatchJobQueue)).Inc()
 
 			return computeEnvs, errors.New(err)
 		}
@@ -38,15 +34,13 @@ func (r *BatchRepository) ListJobQueueByInput(query *batch.DescribeJobQueuesInpu
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeJobQueues", cfg.ResourceTypeBatchJobQueue)).
-			Add(float64(len(computeEnvs)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeJobQueues", cfg.ResourceTypeBatchJobQueue)).
+		Add(float64(len(computeEnvs)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListJobQueueByInput", cfg.ResourceTypeBatchJobQueue)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListJobQueueByInput", cfg.ResourceTypeBatchJobQueue)).
+		Observe(time.Since(start).Seconds())
 
 	return computeEnvs, nil
 }

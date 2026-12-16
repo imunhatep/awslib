@@ -127,23 +127,17 @@ func (r *IamRepository) DeletePolicyTags(policyArn string, tagKeys []string) err
 func (r *IamRepository) tagWrite(method string, resourceType cfg.ResourceType, resourceRef string, call func() error) error {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels(method, resourceType)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels(method, resourceType)).Inc()
 
 	if err := call(); err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels(method, resourceType)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels(method, resourceType)).Inc()
 
 		return errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels(method, resourceType)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels(method, resourceType)).
+		Observe(time.Since(start).Seconds())
 
 	log.Debug().
 		Str("resource", resourceRef).

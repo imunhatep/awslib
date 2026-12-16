@@ -39,15 +39,13 @@ func (r *CloudFrontRepository) ListDistributionsByInput(query *awscf.ListDistrib
 		distributions = append(distributions, NewDistribution(r.client, summary, tags[i]))
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListDistributions", cfg.ResourceTypeDistribution)).
-			Add(float64(len(distributions)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListDistributions", cfg.ResourceTypeDistribution)).
+		Add(float64(len(distributions)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListDistributionsByInput", cfg.ResourceTypeDistribution)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListDistributionsByInput", cfg.ResourceTypeDistribution)).
+		Observe(time.Since(start).Seconds())
 
 	return distributions, nil
 }
@@ -57,15 +55,11 @@ func (r *CloudFrontRepository) listDistributionSummaries(query *awscf.ListDistri
 
 	p := awscf.NewListDistributionsPaginator(r.cloudFrontClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListDistributions", cfg.ResourceTypeDistribution)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListDistributions", cfg.ResourceTypeDistribution)).Inc()
 
 		output, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListDistributions", cfg.ResourceTypeDistribution)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListDistributions", cfg.ResourceTypeDistribution)).Inc()
 
 			return nil, classifyErr(err)
 		}

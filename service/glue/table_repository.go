@@ -43,19 +43,15 @@ func (r *GlueRepository) ListTablesByInput(query *awsglue.GetTablesInput) ([]Tab
 	start := time.Now()
 	var tables []Table
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("GetTables", cfg.ResourceTypeGlueTable)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("GetTables", cfg.ResourceTypeGlueTable)).
+		Inc()
 
 	resp, err := r.glueClient().GetTables(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("GetDatabases", cfg.ResourceTypeGlueTable)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("GetDatabases", cfg.ResourceTypeGlueTable)).
+			Inc()
 
 		return tables, errors.New(err)
 	}
@@ -64,15 +60,13 @@ func (r *GlueRepository) ListTablesByInput(query *awsglue.GetTablesInput) ([]Tab
 		tables = append(tables, NewTable(r.client, table, map[string]string{}))
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetDatabases", cfg.ResourceTypeGlueTable)).
-			Add(float64(len(tables)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetDatabases", cfg.ResourceTypeGlueTable)).
+		Add(float64(len(tables)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListTablesByInput", cfg.ResourceTypeGlueTable)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListTablesByInput", cfg.ResourceTypeGlueTable)).
+		Observe(time.Since(start).Seconds())
 
 	return tables, nil
 }
@@ -80,22 +74,18 @@ func (r *GlueRepository) ListTablesByInput(query *awsglue.GetTablesInput) ([]Tab
 // GetTable reads one table definition: its columns, partition keys, storage location and
 // parameters, which is where Athena partition projection is configured.
 func (r *GlueRepository) GetTable(database, name string) (Table, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("GetTable", cfg.ResourceTypeGlueTable)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("GetTable", cfg.ResourceTypeGlueTable)).
+		Inc()
 
 	resp, err := r.glueClient().GetTable(r.ctx, &awsglue.GetTableInput{
 		DatabaseName: aws.String(database),
 		Name:         aws.String(name),
 	})
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("GetTable", cfg.ResourceTypeGlueTable)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("GetTable", cfg.ResourceTypeGlueTable)).
+			Inc()
 
 		return Table{}, errors.New(err)
 	}

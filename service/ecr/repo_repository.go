@@ -69,15 +69,13 @@ func (r *EcrRepository) ListRepositoriesByInput(query *awsecr.DescribeRepositori
 		result = append(result, NewRepo(r.client, repository, tags[i]))
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeRepositories", cfg.ResourceTypeECRRepository)).
-			Add(float64(len(result)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeRepositories", cfg.ResourceTypeECRRepository)).
+		Add(float64(len(result)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListRepositoriesByInput", cfg.ResourceTypeECRRepository)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListRepositoriesByInput", cfg.ResourceTypeECRRepository)).
+		Observe(time.Since(start).Seconds())
 
 	return result, nil
 }
@@ -87,15 +85,11 @@ func (r *EcrRepository) describeRepositories(query *awsecr.DescribeRepositoriesI
 
 	p := awsecr.NewDescribeRepositoriesPaginator(r.ecrClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeRepositories", cfg.ResourceTypeECRRepository)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeRepositories", cfg.ResourceTypeECRRepository)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeRepositories", cfg.ResourceTypeECRRepository)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeRepositories", cfg.ResourceTypeECRRepository)).Inc()
 
 			return nil, classifyErr(err)
 		}
@@ -111,17 +105,13 @@ func (r *EcrRepository) repositoryTags(repositoryArn string) (map[string]string,
 		return nil, errors.New("repository ARN cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeECRRepository)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeECRRepository)).Inc()
 
 	output, err := r.ecrClient().ListTagsForResource(r.ctx, &awsecr.ListTagsForResourceInput{
 		ResourceArn: aws.String(repositoryArn),
 	}, func(o *awsecr.Options) { o.RetryMaxAttempts = tagFetchMaxAttempts })
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeECRRepository)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeECRRepository)).Inc()
 
 		return nil, classifyErr(err)
 	}

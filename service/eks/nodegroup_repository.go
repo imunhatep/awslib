@@ -97,19 +97,15 @@ func (r *EksRepository) listClusterNames() ([]string, error) {
 
 	p := awseks.NewListClustersPaginator(r.eksClient(), &awseks.ListClustersInput{})
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("ListClusters", ccfg.ResourceTypeEKSNodegroup)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("ListClusters", ccfg.ResourceTypeEKSNodegroup)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("ListClusters", ccfg.ResourceTypeEKSNodegroup)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("ListClusters", ccfg.ResourceTypeEKSNodegroup)).
+				Inc()
 
 			return nil, errors.New(err)
 		}
@@ -129,11 +125,9 @@ func (r *EksRepository) listNodegroupRefs(clusterName string) ([]nodegroupRef, e
 		ClusterName: aws.String(clusterName),
 	})
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("ListNodegroups", ccfg.ResourceTypeEKSNodegroup)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("ListNodegroups", ccfg.ResourceTypeEKSNodegroup)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
@@ -144,11 +138,9 @@ func (r *EksRepository) listNodegroupRefs(clusterName string) ([]nodegroupRef, e
 				return nil, nil
 			}
 
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("ListNodegroups", ccfg.ResourceTypeEKSNodegroup)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("ListNodegroups", ccfg.ResourceTypeEKSNodegroup)).
+				Inc()
 
 			return nil, errors.Errorf("listing node groups of cluster %s: %w", clusterName, err)
 		}
@@ -188,11 +180,9 @@ func (r *EksRepository) describeNodegroups(refs []nodegroupRef) ([]Nodegroup, er
 
 // describeNodegroup reads one node group; nil without an error when it no longer exists.
 func (r *EksRepository) describeNodegroup(ref nodegroupRef) (*types.Nodegroup, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DescribeNodegroup", ccfg.ResourceTypeEKSNodegroup)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DescribeNodegroup", ccfg.ResourceTypeEKSNodegroup)).
+		Inc()
 
 	resp, err := r.eksClient().DescribeNodegroup(r.ctx, &awseks.DescribeNodegroupInput{
 		ClusterName:   aws.String(ref.cluster),
@@ -206,11 +196,9 @@ func (r *EksRepository) describeNodegroup(ref nodegroupRef) (*types.Nodegroup, e
 			return nil, nil
 		}
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DescribeNodegroup", ccfg.ResourceTypeEKSNodegroup)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DescribeNodegroup", ccfg.ResourceTypeEKSNodegroup)).
+			Inc()
 
 		return nil, errors.Errorf("describing node group %s/%s: %w", ref.cluster, ref.name, err)
 	}
@@ -219,10 +207,6 @@ func (r *EksRepository) describeNodegroup(ref nodegroupRef) (*types.Nodegroup, e
 }
 
 func (r *EksRepository) observeNodegroups(method string, count int, start time.Time) {
-	if !metrics.AwsMetricsEnabled {
-		return
-	}
-
 	metrics.AwsApiResourcesFetched.
 		With(r.promLabels("DescribeNodegroup", ccfg.ResourceTypeEKSNodegroup)).
 		Add(float64(count))

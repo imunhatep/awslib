@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListVpcsByInput(describeInput *ec2.DescribeVpcsInput) ([
 
 	p := ec2.NewDescribeVpcsPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeVpcs", cfg.ResourceTypeVpc)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeVpcs", cfg.ResourceTypeVpc)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeVpcs", cfg.ResourceTypeVpc)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeVpcs", cfg.ResourceTypeVpc)).
+				Inc()
 
 			return volumes, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListVpcsByInput(describeInput *ec2.DescribeVpcsInput) ([
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeVpcs", cfg.ResourceTypeVpc)).
-			Add(float64(len(volumes)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeVpcs", cfg.ResourceTypeVpc)).
+		Add(float64(len(volumes)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListVpcsByInput", cfg.ResourceTypeVpc)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListVpcsByInput", cfg.ResourceTypeVpc)).
+		Observe(time.Since(start).Seconds())
 
 	return volumes, nil
 }
@@ -67,28 +59,22 @@ func (r *Ec2Repository) DeleteVpc(deleteInput *ec2.DeleteVpcInput) (*ec2.DeleteV
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DeleteVpc", cfg.ResourceTypeVpc)).
-			Inc()
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DeleteVpc", cfg.ResourceTypeVpc)).
+		Inc()
 
 	deleteVpcOutput, err := r.ec2Client().DeleteVpc(r.ctx, deleteInput)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DeleteVpc", cfg.ResourceTypeVpc)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DeleteVpc", cfg.ResourceTypeVpc)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteVpc", cfg.ResourceTypeVpc)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteVpc", cfg.ResourceTypeVpc)).
+		Observe(time.Since(start).Seconds())
 
 	return deleteVpcOutput, nil
 }
@@ -100,28 +86,22 @@ func (r *Ec2Repository) CreateVpcTags(tagsInput *ec2.CreateTagsInput) (*ec2.Crea
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("CreateTags", cfg.ResourceTypeVpc)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("CreateTags", cfg.ResourceTypeVpc)).
+		Inc()
 
 	output, err := r.ec2Client().CreateTags(r.ctx, tagsInput)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("CreateTags", cfg.ResourceTypeVpc)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("CreateTags", cfg.ResourceTypeVpc)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("CreateVpcTags", cfg.ResourceTypeVpc)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("CreateVpcTags", cfg.ResourceTypeVpc)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }
@@ -133,28 +113,22 @@ func (r *Ec2Repository) DeleteVpcTags(tagsInput *ec2.DeleteTagsInput) (*ec2.Dele
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DeleteVpcTags", cfg.ResourceTypeVpc)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DeleteVpcTags", cfg.ResourceTypeVpc)).
+		Inc()
 
 	output, err := r.ec2Client().DeleteTags(r.ctx, tagsInput)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DeleteVpcTags", cfg.ResourceTypeVpc)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DeleteVpcTags", cfg.ResourceTypeVpc)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteVpcTags", cfg.ResourceTypeVpc)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteVpcTags", cfg.ResourceTypeVpc)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }

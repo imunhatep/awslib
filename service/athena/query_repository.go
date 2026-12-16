@@ -235,15 +235,13 @@ func (r *AthenaRepository) RunQuery(input *awsathena.StartQueryExecutionInput, m
 
 	err = r.readRows(&res, maxRows)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetQueryResults", ccfg.ResourceTypeAthenaQuery)).
-			Add(float64(len(res.Rows)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetQueryResults", ccfg.ResourceTypeAthenaQuery)).
+		Add(float64(len(res.Rows)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("RunQuery", ccfg.ResourceTypeAthenaQuery)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("RunQuery", ccfg.ResourceTypeAthenaQuery)).
+		Observe(time.Since(start).Seconds())
 
 	return res, err
 }
@@ -395,15 +393,11 @@ func rowValues(row types.Row) []*string {
 }
 
 func (r *AthenaRepository) countRequest(method string) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels(method, ccfg.ResourceTypeAthenaQuery)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels(method, ccfg.ResourceTypeAthenaQuery)).Inc()
 }
 
 func (r *AthenaRepository) countError(method string) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequestErrors.With(r.promLabels(method, ccfg.ResourceTypeAthenaQuery)).Inc()
-	}
+	metrics.AwsApiRequestErrors.With(r.promLabels(method, ccfg.ResourceTypeAthenaQuery)).Inc()
 }
 
 func (r *AthenaRepository) sleep(d time.Duration) error {

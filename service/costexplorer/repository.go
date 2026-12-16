@@ -70,9 +70,7 @@ func (r *CostExplorerRepository) GetCostAndUsage(query *awsce.GetCostAndUsageInp
 		default:
 		}
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetCostAndUsage", ccfg.ResourceTypeCostAndUsage)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetCostAndUsage", ccfg.ResourceTypeCostAndUsage)).Inc()
 
 		// copy the query per page so the caller's input is not mutated
 		page := *query
@@ -80,9 +78,7 @@ func (r *CostExplorerRepository) GetCostAndUsage(query *awsce.GetCostAndUsageInp
 
 		output, err := r.costExplorerClient().GetCostAndUsage(r.ctx, &page)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetCostAndUsage", ccfg.ResourceTypeCostAndUsage)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetCostAndUsage", ccfg.ResourceTypeCostAndUsage)).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -98,15 +94,13 @@ func (r *CostExplorerRepository) GetCostAndUsage(query *awsce.GetCostAndUsageInp
 		nextToken = output.NextPageToken
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetCostAndUsage", ccfg.ResourceTypeCostAndUsage)).
-			Add(float64(len(result.ResultsByTime)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetCostAndUsage", ccfg.ResourceTypeCostAndUsage)).
+		Add(float64(len(result.ResultsByTime)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetCostAndUsage", ccfg.ResourceTypeCostAndUsage)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetCostAndUsage", ccfg.ResourceTypeCostAndUsage)).
+		Observe(time.Since(start).Seconds())
 
 	return result, nil
 }
@@ -260,24 +254,18 @@ func (r *CostExplorerRepository) GetCostAndUsageByPeriod(
 func (r *CostExplorerRepository) GetCostForecast(query *awsce.GetCostForecastInput) (*awsce.GetCostForecastOutput, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetCostForecast", ccfg.ResourceTypeCostForecast)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetCostForecast", ccfg.ResourceTypeCostForecast)).Inc()
 
 	output, err := r.costExplorerClient().GetCostForecast(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetCostForecast", ccfg.ResourceTypeCostForecast)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetCostForecast", ccfg.ResourceTypeCostForecast)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetCostForecast", ccfg.ResourceTypeCostForecast)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetCostForecast", ccfg.ResourceTypeCostForecast)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }
@@ -298,18 +286,14 @@ func (r *CostExplorerRepository) GetDimensionValues(query *awsce.GetDimensionVal
 		default:
 		}
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetDimensionValues", ccfg.ResourceTypeCostDimensionValue)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetDimensionValues", ccfg.ResourceTypeCostDimensionValue)).Inc()
 
 		page := *query
 		page.NextPageToken = nextToken
 
 		output, err := r.costExplorerClient().GetDimensionValues(r.ctx, &page)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetDimensionValues", ccfg.ResourceTypeCostDimensionValue)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetDimensionValues", ccfg.ResourceTypeCostDimensionValue)).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -323,15 +307,13 @@ func (r *CostExplorerRepository) GetDimensionValues(query *awsce.GetDimensionVal
 		nextToken = output.NextPageToken
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetDimensionValues", ccfg.ResourceTypeCostDimensionValue)).
-			Add(float64(len(result)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetDimensionValues", ccfg.ResourceTypeCostDimensionValue)).
+		Add(float64(len(result)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetDimensionValues", ccfg.ResourceTypeCostDimensionValue)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetDimensionValues", ccfg.ResourceTypeCostDimensionValue)).
+		Observe(time.Since(start).Seconds())
 
 	return result, nil
 }

@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListNetworkAclsByInput(describeInput *ec2.DescribeNetwor
 
 	p := ec2.NewDescribeNetworkAclsPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeNetworkAcls", cfg.ResourceTypeNetworkAcl)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeNetworkAcls", cfg.ResourceTypeNetworkAcl)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeNetworkAcls", cfg.ResourceTypeNetworkAcl)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeNetworkAcls", cfg.ResourceTypeNetworkAcl)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListNetworkAclsByInput(describeInput *ec2.DescribeNetwor
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeNetworkAcls", cfg.ResourceTypeNetworkAcl)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeNetworkAcls", cfg.ResourceTypeNetworkAcl)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListNetworkAclsByInput", cfg.ResourceTypeNetworkAcl)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListNetworkAclsByInput", cfg.ResourceTypeNetworkAcl)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

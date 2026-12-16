@@ -19,19 +19,15 @@ func (r *AutoscalingRepository) ListAutoScalingGroups(query *autoscaling.Describ
 
 	p := autoscaling.NewDescribeAutoScalingGroupsPaginator(r.autoscalingClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeAutoScalingGroups", cfg.ResourceTypeAutoScalingGroup)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeAutoScalingGroups", cfg.ResourceTypeAutoScalingGroup)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeAutoScalingGroups", cfg.ResourceTypeAutoScalingGroup)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeAutoScalingGroups", cfg.ResourceTypeAutoScalingGroup)).
+				Inc()
 
 			return groups, errors.New(err)
 		}
@@ -42,15 +38,13 @@ func (r *AutoscalingRepository) ListAutoScalingGroups(query *autoscaling.Describ
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeAutoScalingGroups", cfg.ResourceTypeAutoScalingGroup)).
-			Add(float64(len(groups)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeAutoScalingGroups", cfg.ResourceTypeAutoScalingGroup)).
+		Add(float64(len(groups)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListAutoScalingGroups", cfg.ResourceTypeAutoScalingGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListAutoScalingGroups", cfg.ResourceTypeAutoScalingGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return groups, nil
 }

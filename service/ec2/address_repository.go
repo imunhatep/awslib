@@ -24,19 +24,15 @@ func (r *Ec2Repository) ListAddressesByInput(describeInput *ec2.DescribeAddresse
 	start := time.Now()
 	var items []Address
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DescribeAddresses", cfg.ResourceTypeEip)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DescribeAddresses", cfg.ResourceTypeEip)).
+		Inc()
 
 	resp, err := r.ec2Client().DescribeAddresses(r.ctx, describeInput)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DescribeAddresses", cfg.ResourceTypeEip)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DescribeAddresses", cfg.ResourceTypeEip)).
+			Inc()
 
 		return items, errors.New(err)
 	}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListAddressesByInput(describeInput *ec2.DescribeAddresse
 		items = append(items, NewAddress(r.client, v))
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeAddresses", cfg.ResourceTypeEip)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeAddresses", cfg.ResourceTypeEip)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListAddressesByInput", cfg.ResourceTypeEip)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListAddressesByInput", cfg.ResourceTypeEip)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

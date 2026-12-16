@@ -43,19 +43,15 @@ func (r *EmrRepository) ListClustersByInput(query *awsemr.ListClustersInput) ([]
 
 	p := awsemr.NewListClustersPaginator(r.emrClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("ListClusters", cfgEntity.ResourceTypeEmrCluster)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("ListClusters", cfgEntity.ResourceTypeEmrCluster)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("ListClusters", cfgEntity.ResourceTypeEmrCluster)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("ListClusters", cfgEntity.ResourceTypeEmrCluster)).
+				Inc()
 
 			return clusters, errors.New(err)
 		}
@@ -81,15 +77,13 @@ func (r *EmrRepository) ListClustersByInput(query *awsemr.ListClustersInput) ([]
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListClusters", cfgEntity.ResourceTypeEmrCluster)).
-			Add(float64(len(clusters)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListClusters", cfgEntity.ResourceTypeEmrCluster)).
+		Add(float64(len(clusters)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListClustersByInput", cfgEntity.ResourceTypeEmrCluster)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListClustersByInput", cfgEntity.ResourceTypeEmrCluster)).
+		Observe(time.Since(start).Seconds())
 
 	return clusters, nil
 }
@@ -103,11 +97,9 @@ func (r *EmrRepository) DescribeCluster(clusterId *string) (*Cluster, error) {
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DescribeCluster", cfgEntity.ResourceTypeEmrCluster)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DescribeCluster", cfgEntity.ResourceTypeEmrCluster)).
+		Inc()
 
 	clusterDetails, err := r.emrClient().DescribeCluster(
 		r.ctx,
@@ -119,22 +111,18 @@ func (r *EmrRepository) DescribeCluster(clusterId *string) (*Cluster, error) {
 			Str("cluster", aws.ToString(clusterId)).
 			Msg("[EmrRepository.FindCluster] failed to fetch EMR CLuster details")
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DescribeCluster", cfgEntity.ResourceTypeEmrCluster)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DescribeCluster", cfgEntity.ResourceTypeEmrCluster)).
+			Inc()
 
 		return nil, err
 	}
 
 	cluster := NewCluster(r.client, clusterDetails.Cluster)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DescribeCluster", cfgEntity.ResourceTypeEmrCluster)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DescribeCluster", cfgEntity.ResourceTypeEmrCluster)).
+		Observe(time.Since(start).Seconds())
 
 	return &cluster, nil
 }

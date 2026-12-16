@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListInternetGatewaysByInput(describeInput *ec2.DescribeI
 
 	p := ec2.NewDescribeInternetGatewaysPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeInternetGateways", cfg.ResourceTypeInternetGateway)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeInternetGateways", cfg.ResourceTypeInternetGateway)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeInternetGateways", cfg.ResourceTypeInternetGateway)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeInternetGateways", cfg.ResourceTypeInternetGateway)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListInternetGatewaysByInput(describeInput *ec2.DescribeI
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeInternetGateways", cfg.ResourceTypeInternetGateway)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeInternetGateways", cfg.ResourceTypeInternetGateway)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListInternetGatewaysByInput", cfg.ResourceTypeInternetGateway)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListInternetGatewaysByInput", cfg.ResourceTypeInternetGateway)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

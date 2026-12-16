@@ -51,9 +51,7 @@ func (r *Route53Repository) listResourceRecordsByInput(hostedZone HostedZone, qu
 	// Work on a copy of the input so we can update StartRecord* for pagination
 	nextQuery := *query
 	for {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).Inc()
 
 		output, err := r.route53Client().ListResourceRecordSets(r.ctx, &nextQuery)
 		if err != nil {
@@ -76,15 +74,13 @@ func (r *Route53Repository) listResourceRecordsByInput(hostedZone HostedZone, qu
 		nextQuery.StartRecordIdentifier = output.NextRecordIdentifier
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).
-			Add(float64(len(resourceRecords)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).
+		Add(float64(len(resourceRecords)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListResourceRecordsByInput", cfg2.ResourceTypeRoute53ResourceRecord)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListResourceRecordsByInput", cfg2.ResourceTypeRoute53ResourceRecord)).
+		Observe(time.Since(start).Seconds())
 
 	return resourceRecords, nil
 }
@@ -93,30 +89,24 @@ func (r *Route53Repository) listResourceRecordsByInput(hostedZone HostedZone, qu
 func (r *Route53Repository) ChangeResourceRecordSetsByInput(input *awsr53.ChangeResourceRecordSetsInput) (*awsr53.ChangeResourceRecordSetsOutput, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ChangeResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ChangeResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).Inc()
 
 	output, err := r.route53Client().ChangeResourceRecordSets(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ChangeResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ChangeResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		changeCount := 0
-		if input.ChangeBatch != nil {
-			changeCount = len(input.ChangeBatch.Changes)
-		}
-		metrics.AwsApiResourcesFetched.With(r.promLabels("ChangeResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).Add(float64(changeCount))
-
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ChangeResourceRecordSetsByInput", cfg2.ResourceTypeRoute53ResourceRecord)).
-			Observe(time.Since(start).Seconds())
+	changeCount := 0
+	if input.ChangeBatch != nil {
+		changeCount = len(input.ChangeBatch.Changes)
 	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("ChangeResourceRecordSets", cfg2.ResourceTypeRoute53ResourceRecord)).Add(float64(changeCount))
+
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ChangeResourceRecordSetsByInput", cfg2.ResourceTypeRoute53ResourceRecord)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }

@@ -89,19 +89,15 @@ func (r *CloudControlRepository) FindResources(query *awscloudcontrol.ListResour
 
 	p := awscloudcontrol.NewListResourcesPaginator(r.cloudcontrolClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("ListResources", cfg.ResourceType(aws.ToString(query.TypeName)))).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("ListResources", cfg.ResourceType(aws.ToString(query.TypeName)))).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("ListResources", resourceType)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("ListResources", resourceType)).
+				Inc()
 
 			return resources, errors.New(err)
 		}
@@ -113,11 +109,9 @@ func (r *CloudControlRepository) FindResources(query *awscloudcontrol.ListResour
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListResources", resourceType)).
-			Add(float64(len(resources)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListResources", resourceType)).
+		Add(float64(len(resources)))
 
 	// Trim to MaxResults only when the paginator overshot it: the break above
 	// stops at the first page that reaches the limit, so the last page can carry
@@ -140,27 +134,21 @@ func (r *CloudControlRepository) DescribeResource(resourceType cfg.ResourceType,
 		TypeName:   aws.String(string(resourceType)),
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("GetResource", resourceType)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("GetResource", resourceType)).
+		Inc()
 
 	resp, err := r.cloudcontrolClient().GetResource(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("GetResource", resourceType)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("GetResource", resourceType)).
+			Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels("GetResource", resourceType)).Add(1)
-		metrics.AwsRepoCallDuration.With(r.promLabels("DescribeResource", resourceType)).Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("GetResource", resourceType)).Add(1)
+	metrics.AwsRepoCallDuration.With(r.promLabels("DescribeResource", resourceType)).Observe(time.Since(start).Seconds())
 
 	return resp, nil
 }

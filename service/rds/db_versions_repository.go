@@ -32,15 +32,11 @@ func (r *RdsRepository) ListDBEngineVersionsByInput(query *awsrds.DescribeDBEngi
 
 	p := awsrds.NewDescribeDBEngineVersionsPaginator(r.rdsClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeDBEngineVersions", ccfg.ResourceTypeDBEngineVersion)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeDBEngineVersions", ccfg.ResourceTypeDBEngineVersion)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeDBEngineVersions", ccfg.ResourceTypeDBEngineVersion)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeDBEngineVersions", ccfg.ResourceTypeDBEngineVersion)).Inc()
 
 			return versions, errors.New(err)
 		}
@@ -48,11 +44,9 @@ func (r *RdsRepository) ListDBEngineVersionsByInput(query *awsrds.DescribeDBEngi
 		versions = append(versions, resp.DBEngineVersions...)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListDBEngineVersions", ccfg.ResourceTypeDBEngineVersion)).
-			Add(float64(len(versions)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListDBEngineVersions", ccfg.ResourceTypeDBEngineVersion)).
+		Add(float64(len(versions)))
 
 	return versions, nil
 }

@@ -78,15 +78,13 @@ func (r *KmsRepository) ListKeysByInput(query *awskms.ListKeysInput) ([]Key, err
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListKeys", cfg.ResourceTypeKey)).
-			Add(float64(len(result)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListKeys", cfg.ResourceTypeKey)).
+		Add(float64(len(result)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListKeysByInput", cfg.ResourceTypeKey)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListKeysByInput", cfg.ResourceTypeKey)).
+		Observe(time.Since(start).Seconds())
 
 	return result, nil
 }
@@ -139,15 +137,11 @@ func (r *KmsRepository) listKeyEntries(query *awskms.ListKeysInput) ([]kmstypes.
 
 	p := awskms.NewListKeysPaginator(r.kmsClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListKeys", cfg.ResourceTypeKey)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListKeys", cfg.ResourceTypeKey)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListKeys", cfg.ResourceTypeKey)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListKeys", cfg.ResourceTypeKey)).Inc()
 
 			return nil, classifyErr(err)
 		}
@@ -166,15 +160,11 @@ func (r *KmsRepository) keyAliases() (map[string][]string, error) {
 
 	p := awskms.NewListAliasesPaginator(r.kmsClient(), &awskms.ListAliasesInput{})
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListAliases", cfg.ResourceTypeKey)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListAliases", cfg.ResourceTypeKey)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListAliases", cfg.ResourceTypeKey)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListAliases", cfg.ResourceTypeKey)).Inc()
 
 			return nil, classifyErr(err)
 		}
@@ -193,17 +183,13 @@ func (r *KmsRepository) keyAliases() (map[string][]string, error) {
 }
 
 func (r *KmsRepository) describeKey(keyID string) (*kmstypes.KeyMetadata, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DescribeKey", cfg.ResourceTypeKey)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DescribeKey", cfg.ResourceTypeKey)).Inc()
 
 	output, err := r.kmsClient().DescribeKey(r.ctx, &awskms.DescribeKeyInput{
 		KeyId: aws.String(keyID),
 	}, withDetailRetries)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeKey", cfg.ResourceTypeKey)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DescribeKey", cfg.ResourceTypeKey)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -222,15 +208,11 @@ func (r *KmsRepository) keyTags(keyID string) (map[string]string, error) {
 		KeyId: aws.String(keyID),
 	})
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListResourceTags", cfg.ResourceTypeKey)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListResourceTags", cfg.ResourceTypeKey)).Inc()
 
 		resp, err := p.NextPage(r.ctx, withDetailRetries)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListResourceTags", cfg.ResourceTypeKey)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListResourceTags", cfg.ResourceTypeKey)).Inc()
 
 			return nil, classifyErr(err)
 		}

@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListLaunchTemplatesByInput(describeInput *ec2.DescribeLa
 
 	p := ec2.NewDescribeLaunchTemplatesPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeLaunchTemplates", cfg.ResourceTypeLaunchTemplate)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeLaunchTemplates", cfg.ResourceTypeLaunchTemplate)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeLaunchTemplates", cfg.ResourceTypeLaunchTemplate)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeLaunchTemplates", cfg.ResourceTypeLaunchTemplate)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListLaunchTemplatesByInput(describeInput *ec2.DescribeLa
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeLaunchTemplates", cfg.ResourceTypeLaunchTemplate)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeLaunchTemplates", cfg.ResourceTypeLaunchTemplate)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListLaunchTemplatesByInput", cfg.ResourceTypeLaunchTemplate)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListLaunchTemplatesByInput", cfg.ResourceTypeLaunchTemplate)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

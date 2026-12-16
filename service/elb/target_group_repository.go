@@ -44,19 +44,15 @@ func (r *LoadBalancerRepository) ListTargetGroupsByInput(describeInput *awselbv2
 
 	p := awselbv2.NewDescribeTargetGroupsPaginator(r.elbv2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeTargetGroups", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeTargetGroups", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeTargetGroups", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeTargetGroups", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
+				Inc()
 
 			return nil, errors.New(err)
 		}
@@ -100,15 +96,13 @@ func (r *LoadBalancerRepository) ListTargetGroupsByInput(describeInput *awselbv2
 
 	wg.Wait()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeTargetGroups", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
-			Add(float64(len(items)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeTargetGroups", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
+		Add(float64(len(items)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListTargetGroupsByInput", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListTargetGroupsByInput", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }
@@ -117,21 +111,17 @@ func (r *LoadBalancerRepository) ListTargetGroupsByInput(describeInput *awselbv2
 // target group, sorted by target ID then port so a cached and a fresh listing
 // compare equal.
 func (r *LoadBalancerRepository) describeTargetHealth(targetGroupArn string) ([]Target, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DescribeTargetHealth", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DescribeTargetHealth", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
+		Inc()
 
 	resp, err := r.elbv2Client().DescribeTargetHealth(r.ctx, &awselbv2.DescribeTargetHealthInput{
 		TargetGroupArn: aws.String(targetGroupArn),
 	}, func(o *awselbv2.Options) { o.RetryMaxAttempts = healthFetchMaxAttempts })
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DescribeTargetHealth", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DescribeTargetHealth", cfg.ResourceTypeElasticLoadBalancingV2TargetGroup)).
+			Inc()
 
 		return nil, errors.New(err)
 	}

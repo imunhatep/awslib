@@ -63,11 +63,9 @@ func (r *SavingsPlansRepository) ListOfferingRatesByInput(
 		default:
 		}
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeSavingsPlansOfferingRates", ccfg.ResourceTypeSavingsPlanOfferingRate)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeSavingsPlansOfferingRates", ccfg.ResourceTypeSavingsPlanOfferingRate)).
+			Inc()
 
 		// copy the query per page so the caller's input is not mutated
 		page := *query
@@ -75,11 +73,9 @@ func (r *SavingsPlansRepository) ListOfferingRatesByInput(
 
 		resp, err := r.savingsPlansClient().DescribeSavingsPlansOfferingRates(r.ctx, &page)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeSavingsPlansOfferingRates", ccfg.ResourceTypeSavingsPlanOfferingRate)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeSavingsPlansOfferingRates", ccfg.ResourceTypeSavingsPlanOfferingRate)).
+				Inc()
 
 			return rates, errors.New(err)
 		}
@@ -95,15 +91,13 @@ func (r *SavingsPlansRepository) ListOfferingRatesByInput(
 		nextToken = resp.NextToken
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeSavingsPlansOfferingRates", ccfg.ResourceTypeSavingsPlanOfferingRate)).
-			Add(float64(len(rates)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeSavingsPlansOfferingRates", ccfg.ResourceTypeSavingsPlanOfferingRate)).
+		Add(float64(len(rates)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListOfferingRatesByInput", ccfg.ResourceTypeSavingsPlanOfferingRate)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListOfferingRatesByInput", ccfg.ResourceTypeSavingsPlanOfferingRate)).
+		Observe(time.Since(start).Seconds())
 
 	return rates, nil
 }

@@ -66,30 +66,24 @@ func (r *CloudTrailRepository) fetchEventsByInput(
 	eventsFetchedCount := 0
 
 	defer func() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiResourcesFetched.
-				With(r.promLabels("LookupEvents", ccfg.ResourceTypeTrailEvent)).
-				Add(float64(eventsFetchedCount))
+		metrics.AwsApiResourcesFetched.
+			With(r.promLabels("LookupEvents", ccfg.ResourceTypeTrailEvent)).
+			Add(float64(eventsFetchedCount))
 
-			// metrics
-			metrics.AwsRepoCallDuration.
-				With(r.promLabels("ListEventsByInput", ccfg.ResourceTypeTrailEvent)).
-				Observe(time.Since(start).Seconds())
-		}
+		// metrics
+		metrics.AwsRepoCallDuration.
+			With(r.promLabels("ListEventsByInput", ccfg.ResourceTypeTrailEvent)).
+			Observe(time.Since(start).Seconds())
 	}()
 
 	for p.HasMorePages() && (query.MaxResults == nil || eventsFetchedCount < int(*query.MaxResults)) {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("LookupEvents", ccfg.ResourceTypeTrailEvent)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("LookupEvents", ccfg.ResourceTypeTrailEvent)).Inc()
 
 		log.Trace().Int("count", eventsFetchedCount).Msg("[CloudTrailRepository.FindBy] fetching events...")
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("LookupEvents", ccfg.ResourceTypeTrailEvent)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("LookupEvents", ccfg.ResourceTypeTrailEvent)).Inc()
 
 			// the paginator does not advance past a failed page, so carrying on would request
 			// the same page again forever
@@ -149,12 +143,15 @@ func (r *CloudTrailRepository) ListEventsByLookup(lookup *LookupMiddleware) ([]E
 	return events, nil
 }
 
-// ListEventsByLookupCached a wrapper of EventsByResource method with reading and writing results into a cache
-func (r *CloudTrailRepository) ListEventsByLookupCached(cache *cache.DataCache, lookup *LookupMiddleware) (items []Event, err error) {
-	namespace := fmt.Sprintf("%s:%s:%s", r.client.GetAccountID().String(), r.client.GetRegion().String(), lookup.Hash())
-	cacheNs := cache.WithNamespace(namespace)
+// ListEventsByLookupCached a wrapper of EventsByResource method with reading and writing results into a cache.
+//
+// The lookup goes into the key, not the namespace: cache metrics are labelled with the
+// namespace, and a namespace per lookup would add series for every distinct lookup.
+func (r *CloudTrailRepository) ListEventsByLookupCached(dc *cache.DataCache, lookup *LookupMiddleware) (items []Event, err error) {
+	namespace := fmt.Sprintf("%s:%s:cloudtrail", r.client.GetAccountID().String(), r.client.GetRegion().String())
+	cacheNs := dc.WithNamespace(namespace)
 
-	resourceTypeKey := ccfg.ResourceTypeToString(ccfg.ResourceTypeTrailEvent)
+	resourceTypeKey := cache.Key(ccfg.ResourceTypeToString(ccfg.ResourceTypeTrailEvent), lookup)
 	if found := cacheNs.Read(resourceTypeKey, &items); !found {
 		items, err = r.ListEventsByLookup(lookup)
 

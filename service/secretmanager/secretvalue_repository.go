@@ -42,15 +42,11 @@ func (r *SecretManagerRepository) DescribeSecretValue(secret SecretEntry) (*Secr
 func (r *SecretManagerRepository) DescribeSecretValueByInput(query *secretsmanager.GetSecretValueInput) (*SecretValue, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetSecretValue", cfg.ResourceTypeSecret)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetSecretValue", cfg.ResourceTypeSecret)).Inc()
 
 	secretValueOutput, err := r.smClient().GetSecretValue(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetSecretValue", cfg.ResourceTypeSecret)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetSecretValue", cfg.ResourceTypeSecret)).Inc()
 
 		return nil, errors.New(err)
 	}
@@ -58,11 +54,9 @@ func (r *SecretManagerRepository) DescribeSecretValueByInput(query *secretsmanag
 	// secret entry
 	secret := NewSecretValue(r.client, secretValueOutput)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetSecretValue", cfg.ResourceTypeSecret)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetSecretValue", cfg.ResourceTypeSecret)).
+		Observe(time.Since(start).Seconds())
 
 	return &secret, nil
 }

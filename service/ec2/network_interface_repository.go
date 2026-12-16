@@ -25,19 +25,15 @@ func (r *Ec2Repository) ListNetworkInterfacesByInput(describeInput *ec2.Describe
 
 	p := ec2.NewDescribeNetworkInterfacesPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeNetworkInterfaces", cfg.ResourceTypeNetworkInterface)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeNetworkInterfaces", cfg.ResourceTypeNetworkInterface)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeNetworkInterfaces", cfg.ResourceTypeNetworkInterface)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeNetworkInterfaces", cfg.ResourceTypeNetworkInterface)).
+				Inc()
 
 			return interfaces, errors.New(err)
 		}
@@ -47,17 +43,13 @@ func (r *Ec2Repository) ListNetworkInterfacesByInput(describeInput *ec2.Describe
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeNetworkInterfaces", cfg.ResourceTypeNetworkInterface)).
-			Add(float64(len(interfaces)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeNetworkInterfaces", cfg.ResourceTypeNetworkInterface)).
+		Add(float64(len(interfaces)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListNetworkInterfacesByInput", cfg.ResourceTypeNetworkInterface)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListNetworkInterfacesByInput", cfg.ResourceTypeNetworkInterface)).
+		Observe(time.Since(start).Seconds())
 
 	return interfaces, nil
 }

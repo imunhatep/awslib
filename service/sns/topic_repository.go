@@ -62,29 +62,21 @@ func (r *SnsRepository) ListTopicsByInput(query *awssns.ListTopicsInput) ([]Topi
 	start := time.Now()
 	var topics []Topic
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListTopics", cfg.ResourceTypeTopic)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListTopics", cfg.ResourceTypeTopic)).Inc()
 
 	resp, err := r.snsClient().ListTopics(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ListTopics", cfg.ResourceTypeTopic)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ListTopics", cfg.ResourceTypeTopic)).Inc()
 
 		return topics, errors.New(err)
 	}
 
 	for _, v := range resp.Topics {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetTopicAttributes", cfg.ResourceTypeTopic)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetTopicAttributes", cfg.ResourceTypeTopic)).Inc()
 
 		attrsOutput, err := r.snsClient().GetTopicAttributes(r.ctx, &awssns.GetTopicAttributesInput{TopicArn: v.TopicArn})
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetTopicAttributes", cfg.ResourceTypeTopic)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetTopicAttributes", cfg.ResourceTypeTopic)).Inc()
 
 			return topics, errors.New(err)
 		}
@@ -99,23 +91,19 @@ func (r *SnsRepository) ListTopicsByInput(query *awssns.ListTopicsInput) ([]Topi
 		topics = append(topics, topic)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListTopics", cfg.ResourceTypeTopic)).
-			Add(float64(len(topics)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListTopics", cfg.ResourceTypeTopic)).
+		Add(float64(len(topics)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListTopicsByInput", cfg.ResourceTypeTopic)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListTopicsByInput", cfg.ResourceTypeTopic)).
+		Observe(time.Since(start).Seconds())
 
 	return topics, nil
 }
 
 func (r *SnsRepository) GetTopicTags(topic types.Topic) ([]types.Tag, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeTopic)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeTopic)).Inc()
 
 	tagOutput, err := r.snsClient().ListTagsForResource(r.ctx, &awssns.ListTagsForResourceInput{ResourceArn: topic.TopicArn})
 

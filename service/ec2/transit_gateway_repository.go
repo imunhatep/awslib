@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListTransitGatewaysByInput(describeInput *ec2.DescribeTr
 
 	p := ec2.NewDescribeTransitGatewaysPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeTransitGateways", cfg.ResourceTypeTransitGateway)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeTransitGateways", cfg.ResourceTypeTransitGateway)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeTransitGateways", cfg.ResourceTypeTransitGateway)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeTransitGateways", cfg.ResourceTypeTransitGateway)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListTransitGatewaysByInput(describeInput *ec2.DescribeTr
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeTransitGateways", cfg.ResourceTypeTransitGateway)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeTransitGateways", cfg.ResourceTypeTransitGateway)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListTransitGatewaysByInput", cfg.ResourceTypeTransitGateway)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListTransitGatewaysByInput", cfg.ResourceTypeTransitGateway)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

@@ -113,15 +113,11 @@ func (r *S3Repository) ListBucketsByInput(query *awss3.ListBucketsInput) ([]Buck
 	s3c := r.s3Client()
 	p := awss3.NewListBucketsPaginator(s3c, input)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListBuckets", cfg.ResourceTypeBucket)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListBuckets", cfg.ResourceTypeBucket)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListBuckets", cfg.ResourceTypeBucket)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListBuckets", cfg.ResourceTypeBucket)).Inc()
 
 			// Partial results are returned with the error rather than discarded,
 			// as they always were: one failed page should not cost the caller the
@@ -143,15 +139,13 @@ func (r *S3Repository) ListBucketsByInput(query *awss3.ListBucketsInput) ([]Buck
 
 	buckets := r.newBuckets(found)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListBuckets", cfg.ResourceTypeBucket)).
-			Add(float64(len(buckets)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListBuckets", cfg.ResourceTypeBucket)).
+		Add(float64(len(buckets)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListBuckets", cfg.ResourceTypeBucket)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListBuckets", cfg.ResourceTypeBucket)).
+		Observe(time.Since(start).Seconds())
 
 	return buckets, nil
 }
@@ -166,17 +160,13 @@ func (r *S3Repository) bucketInRegion(client *awss3.Client, bucket types.Bucket)
 		return reported == region, nil
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("GetBucketLocation", cfg.ResourceTypeBucket)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("GetBucketLocation", cfg.ResourceTypeBucket)).
+		Inc()
 
 	locationOutput, err := getS3BucketLocation(r.ctx, client, aws.ToString(bucket.Name))
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetBucketLocation", cfg.ResourceTypeBucket)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetBucketLocation", cfg.ResourceTypeBucket)).Inc()
 
 		return false, errors.New(err)
 	}
@@ -346,11 +336,9 @@ func tagsFromMap(tags map[string]string) []types.Tag {
 }
 
 func (r *S3Repository) GetTags(bucket types.Bucket) ([]types.Tag, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("GetBucketTagging", cfg.ResourceTypeBucket)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("GetBucketTagging", cfg.ResourceTypeBucket)).
+		Inc()
 
 	tagOutput, err := r.s3Client().GetBucketTagging(r.ctx, &awss3.GetBucketTaggingInput{Bucket: bucket.Name})
 	if err != nil {

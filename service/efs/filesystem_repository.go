@@ -61,19 +61,15 @@ func (r *EfsRepository) ListFileSystemsByInput(query *awsefs.DescribeFileSystems
 
 	p := awsefs.NewDescribeFileSystemsPaginator(r.efsClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeFileSystems", cfg.ResourceTypeEFSFileSystem)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeFileSystems", cfg.ResourceTypeEFSFileSystem)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeFileSystems", cfg.ResourceTypeEFSFileSystem)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeFileSystems", cfg.ResourceTypeEFSFileSystem)).
+				Inc()
 
 			return filesystems, errors.New(err)
 		}
@@ -83,15 +79,13 @@ func (r *EfsRepository) ListFileSystemsByInput(query *awsefs.DescribeFileSystems
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeFileSystems", cfg.ResourceTypeEFSFileSystem)).
-			Add(float64(len(filesystems)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeFileSystems", cfg.ResourceTypeEFSFileSystem)).
+		Add(float64(len(filesystems)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListFileSystemsByInput", cfg.ResourceTypeEFSFileSystem)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListFileSystemsByInput", cfg.ResourceTypeEFSFileSystem)).
+		Observe(time.Since(start).Seconds())
 
 	return filesystems, nil
 }

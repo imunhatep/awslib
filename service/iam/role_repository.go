@@ -24,15 +24,11 @@ func (r *IamRepository) ListRolesByInput(query *iam.ListRolesInput) ([]Role, err
 
 	p := iam.NewListRolesPaginator(r.iamClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListRoles", cfg.ResourceTypeRole)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListRoles", cfg.ResourceTypeRole)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListRoles", cfg.ResourceTypeRole)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListRoles", cfg.ResourceTypeRole)).Inc()
 			return roles, errors.New(err)
 		}
 
@@ -49,25 +45,21 @@ func (r *IamRepository) ListRolesByInput(query *iam.ListRolesInput) ([]Role, err
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListRoles", cfg.ResourceTypeRole)).
-			Add(float64(len(roles)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListRoles", cfg.ResourceTypeRole)).
+		Add(float64(len(roles)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListRolesByInput", cfg.ResourceTypeRole)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListRolesByInput", cfg.ResourceTypeRole)).
+		Observe(time.Since(start).Seconds())
 
 	return roles, nil
 }
 
 func (r *IamRepository) ListRoleTags(role types.Role) ([]types.Tag, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("ListRoleTags", cfg.ResourceTypeRole)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("ListRoleTags", cfg.ResourceTypeRole)).
+		Inc()
 
 	query := &iam.ListRoleTagsInput{RoleName: role.RoleName}
 	tagOutput, err := r.iamClient().ListRoleTags(r.ctx, query)
@@ -150,27 +142,21 @@ func (r *IamRepository) ListRolesAllWithLastUsed() ([]Role, error) {
 func (r *IamRepository) DescribeRoleByInput(query *iam.GetRoleInput) (*Role, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetRole", cfg.ResourceTypeRole)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetRole", cfg.ResourceTypeRole)).Inc()
 
 	resp, err := r.iamClient().GetRole(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetRole", cfg.ResourceTypeRole)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetRole", cfg.ResourceTypeRole)).Inc()
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetRole", cfg.ResourceTypeRole)).
-			Add(1)
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetRole", cfg.ResourceTypeRole)).
+		Add(1)
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetRoleByInput", cfg.ResourceTypeRole)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetRoleByInput", cfg.ResourceTypeRole)).
+		Observe(time.Since(start).Seconds())
 
 	tags, err := r.ListRoleTags(*resp.Role)
 	if err != nil {

@@ -74,15 +74,11 @@ func (r *CloudWatchLogsRepository) pollBounds() (time.Duration, time.Duration) {
 // it completes or StopQuery ends it; WaitForQuery collects it. ListQueryResultsByInput does all
 // three.
 func (r *CloudWatchLogsRepository) StartQuery(input *awscloudwatchlogs.StartQueryInput) (string, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("StartQuery", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("StartQuery", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
 
 	out, err := r.insightsAPIClient().StartQuery(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("StartQuery", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("StartQuery", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
 
 		return "", errors.New(err)
 	}
@@ -96,14 +92,10 @@ func (r *CloudWatchLogsRepository) StopQuery(queryID string) error {
 }
 
 func (r *CloudWatchLogsRepository) stopQuery(ctx context.Context, queryID string) error {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("StopQuery", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("StopQuery", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
 
 	if _, err := r.insightsAPIClient().StopQuery(ctx, &awscloudwatchlogs.StopQueryInput{QueryId: aws.String(queryID)}); err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("StopQuery", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("StopQuery", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
 
 		return errors.New(err)
 	}
@@ -274,15 +266,13 @@ func (r *CloudWatchLogsRepository) runQuery(input *awscloudwatchlogs.StartQueryI
 		return emit(rows)
 	})
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetQueryResults", ccfg.ResourceTypeCloudWatchLogsQuery)).
-			Add(float64(rowCount))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetQueryResults", ccfg.ResourceTypeCloudWatchLogsQuery)).
+		Add(float64(rowCount))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListQueryResultsByInput", ccfg.ResourceTypeCloudWatchLogsQuery)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListQueryResultsByInput", ccfg.ResourceTypeCloudWatchLogsQuery)).
+		Observe(time.Since(start).Seconds())
 
 	return res, err
 }
@@ -389,15 +379,11 @@ func (r *CloudWatchLogsRepository) readQueryPages(res *QueryResults, first *awsc
 }
 
 func (r *CloudWatchLogsRepository) getQueryResults(input *awscloudwatchlogs.GetQueryResultsInput) (*awscloudwatchlogs.GetQueryResultsOutput, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetQueryResults", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetQueryResults", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
 
 	out, err := r.insightsAPIClient().GetQueryResults(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetQueryResults", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetQueryResults", ccfg.ResourceTypeCloudWatchLogsQuery)).Inc()
 
 		return nil, errors.New(err)
 	}

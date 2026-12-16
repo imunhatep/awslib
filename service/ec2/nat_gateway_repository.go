@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListNatGatewaysByInput(describeInput *ec2.DescribeNatGat
 
 	p := ec2.NewDescribeNatGatewaysPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeNatGateways", cfg.ResourceTypeNatGateway)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeNatGateways", cfg.ResourceTypeNatGateway)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeNatGateways", cfg.ResourceTypeNatGateway)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeNatGateways", cfg.ResourceTypeNatGateway)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListNatGatewaysByInput(describeInput *ec2.DescribeNatGat
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeNatGateways", cfg.ResourceTypeNatGateway)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeNatGateways", cfg.ResourceTypeNatGateway)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListNatGatewaysByInput", cfg.ResourceTypeNatGateway)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListNatGatewaysByInput", cfg.ResourceTypeNatGateway)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

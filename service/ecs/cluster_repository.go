@@ -26,19 +26,15 @@ func (r *EcsRepository) ListClustersByInput(query *awsecs.ListClustersInput) ([]
 
 	p := awsecs.NewListClustersPaginator(r.ecsClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("ListClusters", types.ResourceTypeECSCluster)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("ListClusters", types.ResourceTypeECSCluster)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("ListClusters", types.ResourceTypeECSCluster)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("ListClusters", types.ResourceTypeECSCluster)).
+				Inc()
 
 			return clusters, errors.New(err)
 		}
@@ -50,22 +46,18 @@ func (r *EcsRepository) ListClustersByInput(query *awsecs.ListClustersInput) ([]
 		)
 
 		for _, ecsCluster := range ecsClusters.Clusters {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequests.
-					With(r.promLabels("DescribeClusters", types.ResourceTypeECSCluster)).
-					Inc()
-			}
+			metrics.AwsApiRequests.
+				With(r.promLabels("DescribeClusters", types.ResourceTypeECSCluster)).
+				Inc()
 
 			if err != nil {
 				log.Error().Err(err).
 					Str("cluster", aws.ToString(ecsCluster.ClusterArn)).
 					Msg("[EcsRepository.DescribeResources] failed to fetch EMR CLuster details")
 
-				if metrics.AwsMetricsEnabled {
-					metrics.AwsApiRequestErrors.
-						With(r.promLabels("DescribeClusters", types.ResourceTypeECSCluster)).
-						Inc()
-				}
+				metrics.AwsApiRequestErrors.
+					With(r.promLabels("DescribeClusters", types.ResourceTypeECSCluster)).
+					Inc()
 
 				continue
 			}
@@ -75,17 +67,13 @@ func (r *EcsRepository) ListClustersByInput(query *awsecs.ListClustersInput) ([]
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListClusters", types.ResourceTypeECSCluster)).
-			Add(float64(len(clusters)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListClusters", types.ResourceTypeECSCluster)).
+		Add(float64(len(clusters)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListClustersByInput", types.ResourceTypeECSCluster)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListClustersByInput", types.ResourceTypeECSCluster)).
+		Observe(time.Since(start).Seconds())
 
 	return clusters, nil
 }

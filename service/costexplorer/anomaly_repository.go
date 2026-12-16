@@ -27,18 +27,14 @@ func (r *CostExplorerRepository) GetAnomalies(query *awsce.GetAnomaliesInput) ([
 		default:
 		}
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetAnomalies", ccfg.ResourceTypeCostAnomaly)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetAnomalies", ccfg.ResourceTypeCostAnomaly)).Inc()
 
 		page := *query
 		page.NextPageToken = nextToken
 
 		output, err := r.costExplorerClient().GetAnomalies(r.ctx, &page)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetAnomalies", ccfg.ResourceTypeCostAnomaly)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetAnomalies", ccfg.ResourceTypeCostAnomaly)).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -52,15 +48,13 @@ func (r *CostExplorerRepository) GetAnomalies(query *awsce.GetAnomaliesInput) ([
 		nextToken = output.NextPageToken
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetAnomalies", ccfg.ResourceTypeCostAnomaly)).
-			Add(float64(len(result)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetAnomalies", ccfg.ResourceTypeCostAnomaly)).
+		Add(float64(len(result)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetAnomalies", ccfg.ResourceTypeCostAnomaly)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetAnomalies", ccfg.ResourceTypeCostAnomaly)).
+		Observe(time.Since(start).Seconds())
 
 	return result, nil
 }
@@ -91,18 +85,14 @@ func (r *CostExplorerRepository) GetAnomalyMonitors(query *awsce.GetAnomalyMonit
 		default:
 		}
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetAnomalyMonitors", ccfg.ResourceTypeCostAnomalyMonitor)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetAnomalyMonitors", ccfg.ResourceTypeCostAnomalyMonitor)).Inc()
 
 		page := *query
 		page.NextPageToken = nextToken
 
 		output, err := r.costExplorerClient().GetAnomalyMonitors(r.ctx, &page)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetAnomalyMonitors", ccfg.ResourceTypeCostAnomalyMonitor)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetAnomalyMonitors", ccfg.ResourceTypeCostAnomalyMonitor)).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -116,15 +106,13 @@ func (r *CostExplorerRepository) GetAnomalyMonitors(query *awsce.GetAnomalyMonit
 		nextToken = output.NextPageToken
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetAnomalyMonitors", ccfg.ResourceTypeCostAnomalyMonitor)).
-			Add(float64(len(result)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetAnomalyMonitors", ccfg.ResourceTypeCostAnomalyMonitor)).
+		Add(float64(len(result)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetAnomalyMonitors", ccfg.ResourceTypeCostAnomalyMonitor)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetAnomalyMonitors", ccfg.ResourceTypeCostAnomalyMonitor)).
+		Observe(time.Since(start).Seconds())
 
 	return result, nil
 }
@@ -145,18 +133,14 @@ func (r *CostExplorerRepository) GetAnomalySubscriptions(query *awsce.GetAnomaly
 		default:
 		}
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetAnomalySubscriptions", ccfg.ResourceTypeCostAnomalySubscription)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetAnomalySubscriptions", ccfg.ResourceTypeCostAnomalySubscription)).Inc()
 
 		page := *query
 		page.NextPageToken = nextToken
 
 		output, err := r.costExplorerClient().GetAnomalySubscriptions(r.ctx, &page)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetAnomalySubscriptions", ccfg.ResourceTypeCostAnomalySubscription)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetAnomalySubscriptions", ccfg.ResourceTypeCostAnomalySubscription)).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -170,15 +154,13 @@ func (r *CostExplorerRepository) GetAnomalySubscriptions(query *awsce.GetAnomaly
 		nextToken = output.NextPageToken
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetAnomalySubscriptions", ccfg.ResourceTypeCostAnomalySubscription)).
-			Add(float64(len(result)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetAnomalySubscriptions", ccfg.ResourceTypeCostAnomalySubscription)).
+		Add(float64(len(result)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetAnomalySubscriptions", ccfg.ResourceTypeCostAnomalySubscription)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetAnomalySubscriptions", ccfg.ResourceTypeCostAnomalySubscription)).
+		Observe(time.Since(start).Seconds())
 
 	return result, nil
 }

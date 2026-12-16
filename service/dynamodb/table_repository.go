@@ -62,33 +62,25 @@ func (r *DynamoDBRepository) ListTablesByInput(query *awsdynamo.ListTablesInput)
 	start := time.Now()
 	var tables []Table
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListTables", cfg.ResourceTypeTable)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListTables", cfg.ResourceTypeTable)).Inc()
 
 	resp, err := r.dynamoClient().ListTables(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("ListTables", cfg.ResourceTypeTable)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("ListTables", cfg.ResourceTypeTable)).
+			Inc()
 
 		return tables, errors.New(err)
 	}
 
 	for _, tableName := range resp.TableNames {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeTable", cfg.ResourceTypeTable)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeTable", cfg.ResourceTypeTable)).
+			Inc()
 
 		tableOutput, err := r.dynamoClient().DescribeTable(r.ctx, &awsdynamo.DescribeTableInput{TableName: &tableName})
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeTable", cfg.ResourceTypeTable)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeTable", cfg.ResourceTypeTable)).Inc()
 
 			return tables, errors.New(err)
 		}
@@ -103,20 +95,16 @@ func (r *DynamoDBRepository) ListTablesByInput(query *awsdynamo.ListTablesInput)
 		tables = append(tables, table)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels("ListTables", cfg.ResourceTypeTable)).Add(float64(len(tables)))
-		metrics.AwsRepoCallDuration.With(r.promLabels("ListTablesByInput", cfg.ResourceTypeTable)).Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("ListTables", cfg.ResourceTypeTable)).Add(float64(len(tables)))
+	metrics.AwsRepoCallDuration.With(r.promLabels("ListTablesByInput", cfg.ResourceTypeTable)).Observe(time.Since(start).Seconds())
 
 	return tables, nil
 }
 
 func (r *DynamoDBRepository) GetTableTags(table *types.TableDescription) ([]types.Tag, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("ListTagsOfResource", cfg.ResourceTypeTable)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("ListTagsOfResource", cfg.ResourceTypeTable)).
+		Inc()
 
 	tagOutput, err := r.dynamoClient().ListTagsOfResource(r.ctx, &awsdynamo.ListTagsOfResourceInput{ResourceArn: table.TableArn})
 	if err != nil {

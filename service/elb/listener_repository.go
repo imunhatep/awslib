@@ -73,11 +73,9 @@ func (r *LoadBalancerRepository) ListListenersAll() ([]Listener, error) {
 		return nil, err
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListListenersAll", cfg.ResourceTypeListenerV2)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListListenersAll", cfg.ResourceTypeListenerV2)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }
@@ -101,11 +99,9 @@ func (r *LoadBalancerRepository) ListListenersByInput(describeInput *awselbv2.De
 		return nil, err
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListListenersByInput", cfg.ResourceTypeListenerV2)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListListenersByInput", cfg.ResourceTypeListenerV2)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }
@@ -126,11 +122,9 @@ func (r *LoadBalancerRepository) withListenerTags(listeners []types.Listener) ([
 		items = append(items, NewListener(r.client, l, tags[aws.ToString(l.ListenerArn)]))
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeListeners", cfg.ResourceTypeListenerV2)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeListeners", cfg.ResourceTypeListenerV2)).
+		Add(float64(len(items)))
 
 	return items, nil
 }
@@ -140,15 +134,11 @@ func (r *LoadBalancerRepository) describeListeners(describeInput *awselbv2.Descr
 
 	p := awselbv2.NewDescribeListenersPaginator(r.elbv2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeListeners", cfg.ResourceTypeListenerV2)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeListeners", cfg.ResourceTypeListenerV2)).Inc()
 
 		resp, err := p.NextPage(r.ctx, func(o *awselbv2.Options) { o.RetryMaxAttempts = healthFetchMaxAttempts })
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeListeners", cfg.ResourceTypeListenerV2)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeListeners", cfg.ResourceTypeListenerV2)).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -167,15 +157,11 @@ func (r *LoadBalancerRepository) describeLoadBalancerArns() ([]string, error) {
 
 	p := awselbv2.NewDescribeLoadBalancersPaginator(r.elbv2Client(), &awselbv2.DescribeLoadBalancersInput{})
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeListenerV2)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeListenerV2)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeListenerV2)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeListenerV2)).Inc()
 
 			return nil, errors.New(err)
 		}

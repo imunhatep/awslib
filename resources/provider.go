@@ -54,9 +54,7 @@ func (r Provider) Run() *ResourceReader {
 		Str("type", cfg.ResourceTypeToString(r.resourceType)).
 		Msg("[AwsProvider.Run] processing resource type")
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsObserverExecutionCount.WithLabelValues(cfg.ResourceTypeToString(r.resourceType)).Inc()
-	}
+	metrics.AwsObserverExecutionCount.WithLabelValues(cfg.ResourceTypeToString(r.resourceType)).Inc()
 
 	// resource transition channel
 	stream := make(chan service.ResourceInterface, ResourceBusSize)
@@ -156,9 +154,7 @@ func (r Provider) flush(resources []service.ResourceInterface, stream chan<- ser
 		select {
 		case stream <- resource:
 		default:
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsObserverResourceQueueFull.WithLabelValues(string(resource.GetType())).Inc()
-			}
+			metrics.AwsObserverResourceQueueFull.WithLabelValues(string(resource.GetType())).Inc()
 			log.Warn().
 				Str("arn", resource.GetArn()).
 				Msg("[AwsProvider.flush] resource channel is full, value is discarded")

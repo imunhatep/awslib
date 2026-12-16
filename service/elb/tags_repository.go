@@ -22,15 +22,11 @@ func (r *LoadBalancerRepository) describeTags(arns []string, resourceType cfg.Re
 	for start := 0; start < len(arns); start += tagBatchSize {
 		batch := arns[start:min(start+tagBatchSize, len(arns))]
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeTags", resourceType)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeTags", resourceType)).Inc()
 
 		resp, err := r.elbv2Client().DescribeTags(r.ctx, &awselbv2.DescribeTagsInput{ResourceArns: batch})
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeTags", resourceType)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeTags", resourceType)).Inc()
 
 			return nil, errors.Errorf("reading tags of %d resources starting at %s: %w", len(batch), batch[0], err)
 		}

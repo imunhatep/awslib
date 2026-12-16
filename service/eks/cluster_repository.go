@@ -24,19 +24,15 @@ func (r *EksRepository) ListClustersByInput(query *awseks.ListClustersInput) ([]
 	start := time.Now()
 	var clusters []Cluster
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("ListClusters", types.ResourceTypeEKSCluster)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("ListClusters", types.ResourceTypeEKSCluster)).
+		Inc()
 
 	clustersOutput, err := r.eksClient().ListClusters(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("ListClusters", types.ResourceTypeEKSCluster)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("ListClusters", types.ResourceTypeEKSCluster)).
+			Inc()
 
 		return clusters, errors.New(err)
 	}
@@ -49,11 +45,9 @@ func (r *EksRepository) ListClustersByInput(query *awseks.ListClustersInput) ([]
 				Str("cluster", clusterName).
 				Msg("[EksRepository.DescribeResources] failed to fetch EKS Cluster details")
 
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeCluster", types.ResourceTypeEKSCluster)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeCluster", types.ResourceTypeEKSCluster)).
+				Inc()
 
 			continue
 		}
@@ -62,15 +56,13 @@ func (r *EksRepository) ListClustersByInput(query *awseks.ListClustersInput) ([]
 		clusters = append(clusters, cluster)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListClusters", types.ResourceTypeEKSCluster)).
-			Add(float64(len(clusters)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListClusters", types.ResourceTypeEKSCluster)).
+		Add(float64(len(clusters)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListClustersByInput", types.ResourceTypeEKSCluster)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListClustersByInput", types.ResourceTypeEKSCluster)).
+		Observe(time.Since(start).Seconds())
 
 	return clusters, nil
 }

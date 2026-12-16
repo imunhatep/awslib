@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListSubnetsByInput(describeInput *ec2.DescribeSubnetsInp
 
 	p := ec2.NewDescribeSubnetsPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeSubnets", cfg.ResourceTypeSubnet)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeSubnets", cfg.ResourceTypeSubnet)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeSubnets", cfg.ResourceTypeSubnet)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeSubnets", cfg.ResourceTypeSubnet)).
+				Inc()
 
 			return subnets, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListSubnetsByInput(describeInput *ec2.DescribeSubnetsInp
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeSubnets", cfg.ResourceTypeSubnet)).
-			Add(float64(len(subnets)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeSubnets", cfg.ResourceTypeSubnet)).
+		Add(float64(len(subnets)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListSubnetsByInput", cfg.ResourceTypeSubnet)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListSubnetsByInput", cfg.ResourceTypeSubnet)).
+		Observe(time.Since(start).Seconds())
 
 	return subnets, nil
 }

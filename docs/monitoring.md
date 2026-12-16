@@ -5,9 +5,10 @@ Prometheus metrics.
 
 ## Enabling
 
-Nothing is emitted until `metrics.InitMetrics` is called — it both builds the collectors
-and flips `metrics.AwsMetricsEnabled`, which every emission site is guarded by. The
-argument becomes the Prometheus **subsystem**, so it prefixes every metric name below:
+Every metric exists from package load and is always recorded. No call site checks a
+flag. `metrics.InitMetrics` registers the metrics with the default Prometheus registry
+and sets `metrics.AwsMetricsEnabled`. Its argument prefixes every metric name below
+with `<argument>_`:
 
 ```go
 import "github.com/imunhatep/awslib/metrics"
@@ -15,8 +16,16 @@ import "github.com/imunhatep/awslib/metrics"
 metrics.InitMetrics("cloudevo_aws") // -> cloudevo_aws_api_request_count, ...
 ```
 
-Register the collectors with your own registry as usual, and expose them on whatever
-handler your service already serves `/metrics` from.
+Then expose the default registry on the handler your service already serves `/metrics`
+from. Call `InitMetrics` once. A second call panics because the names are already
+registered. Values recorded before the call are kept, and are exported from then on.
+This is why recording does not wait for registration: a rate limiter bucket publishes
+its limits once, when it is created, and that can happen before `InitMetrics`.
+
+A program that never calls `InitMetrics` still records. The cost is a label lookup and
+an atomic add per observation, plus one series per label set. The labels are bounded:
+accounts × regions × resource types × methods for the API metrics, and namespace ×
+method × store for the cache metrics.
 
 ## Metrics
 
@@ -30,10 +39,50 @@ call (`DescribeInstances`) or the repository method that wraps it.
 | `api_request_count` | Counter | AWS API requests made |
 | `api_error_count` | Counter | requests that returned an error |
 | `api_fetched_resources_count` | Gauge | resources returned |
-| `repo_call_duration` | Histogram | time to complete a repository call |
+| `repo_call_duration` | Histogram | time to complete a repository call, in seconds |
 
 `api_request_count` counts *pages*, not calls: a paginated `List*All` increments once per
 page, which is what makes it comparable with a per-request AWS bill.
+
+### Rate limiter
+
+Every request attempt waits for the client-side rate limiter (see `ratelimit/`).
+Retries are included.
+
+Labeled `account_id`, `region`, `service`, `bucket`. `service` is the SDK `ServiceID`.
+`region` is `global` for a service with one endpoint (IAM, Route 53, CloudFront, …).
+`bucket` is the operation, a named bucket that several operations share, or `*` for the
+service's shared bucket that every operation also draws from.
+
+| Metric | Type | Meaning |
+|---|---|---|
+| `api_rate_limit_request_count` | Counter | request attempts that took a token from the bucket |
+| `api_rate_limit_rps` | Gauge | sustained rate the bucket allows: documented quota × share |
+| `api_rate_limit_burst` | Gauge | requests the bucket allows at once: documented burst × share |
+| `api_rate_limit_quota_rps` | Gauge | the documented AWS quota behind the bucket |
+
+`rate(api_rate_limit_request_count[5m]) / api_rate_limit_rps` is the bucket's use of what
+the limiter allows. Near 1 means requests are queueing behind the limiter.
+
+Labeled `account_id`, `region`, `service`, `operation`, with `region` set the same way as
+above:
+
+| Metric | Type | Meaning |
+|---|---|---|
+| `api_rate_limit_wait_count` | Counter | attempts that waited more than 1ms for a token |
+| `api_rate_limit_wait_seconds` | Counter | total time attempts waited |
+| `api_throttled_count` | Counter | attempts AWS rejected as throttled |
+
+`api_throttled_count` is recorded even with no limiter installed, with the client's own
+region. A throttle under the limiter means that something else in the account uses the
+same quota, or that the documented limit in the table is wrong. To compare it with the
+bucket metrics, sum both by `account_id`, `region` and `service`. The throttle counter
+has no `bucket` label.
+
+The bucket gauges and the request counter are per process, not per limiter. A client
+given its own limiter (`Client.WithRateLimiter`) for an account the default limiter also
+serves writes the same series. The gauges then show whichever bucket was created last,
+and the counter sums both. Use one limiter per account if you rely on these metrics.
 
 ### Resource fetching
 
@@ -49,7 +98,9 @@ fetcher discarded resources, so any report built from that run is silently incom
 ### Cache
 
 Labeled `ns`, `name`, `store` — the namespace (`<accountID>:<region>:<service>`), the
-cache key's method name, and which handler answered (in-memory or file).
+cache key's method name, and which handler answered (in-memory or file). `name` is the
+key without the parameter hash that `cache.Key` appends (`ListInstancesByInput`, not
+`ListInstancesByInput-<hash>`). With the hash, every distinct call would add a series.
 
 | Metric | Type | Meaning |
 |---|---|---|

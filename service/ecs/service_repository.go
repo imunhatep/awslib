@@ -33,11 +33,9 @@ func (r *EcsRepository) ListServicesAll() ([]Service, error) {
 		services = append(services, clusterServices...)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListServicesAll", types.ResourceTypeECSService)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListServicesAll", types.ResourceTypeECSService)).
+		Observe(time.Since(start).Seconds())
 
 	return services, nil
 }
@@ -58,19 +56,15 @@ func (r *EcsRepository) ListServicesByInput(query *awsecs.ListServicesInput) ([]
 	var services []Service
 	p := awsecs.NewListServicesPaginator(r.ecsClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("ListServices", types.ResourceTypeECSService)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("ListServices", types.ResourceTypeECSService)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("ListServices", types.ResourceTypeECSService)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("ListServices", types.ResourceTypeECSService)).
+				Inc()
 
 			return services, errors.New(err)
 		}
@@ -89,17 +83,13 @@ func (r *EcsRepository) ListServicesByInput(query *awsecs.ListServicesInput) ([]
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListServices", types.ResourceTypeECSService)).
-			Add(float64(len(services)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListServices", types.ResourceTypeECSService)).
+		Add(float64(len(services)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListServicesByInput", types.ResourceTypeECSService)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListServicesByInput", types.ResourceTypeECSService)).
+		Observe(time.Since(start).Seconds())
 
 	return services, nil
 }
@@ -109,11 +99,9 @@ func (r *EcsRepository) DescribeServicesByInput(query *awsecs.DescribeServicesIn
 
 	// list services
 	var services []Service
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DescribeServices", types.ResourceTypeECSService)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DescribeServices", types.ResourceTypeECSService)).
+		Inc()
 
 	ecsServices, err := r.ecsClient().DescribeServices(r.ctx, query)
 	if err != nil {
@@ -123,11 +111,9 @@ func (r *EcsRepository) DescribeServicesByInput(query *awsecs.DescribeServicesIn
 			Str("type", cfg.ResourceTypeToString(types.ResourceTypeECSService)).
 			Msg("[EcsRepository.DescribeResources] failed to fetch EMR Service details")
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DescribeServices", types.ResourceTypeECSService)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DescribeServices", types.ResourceTypeECSService)).
+			Inc()
 
 		return nil, err
 	}
@@ -136,17 +122,13 @@ func (r *EcsRepository) DescribeServicesByInput(query *awsecs.DescribeServicesIn
 		services = append(services, NewService(r.client, ecsService))
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeServices", types.ResourceTypeECSService)).
-			Add(float64(len(services)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeServices", types.ResourceTypeECSService)).
+		Add(float64(len(services)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DescribeServicesByInput", types.ResourceTypeECSService)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DescribeServicesByInput", types.ResourceTypeECSService)).
+		Observe(time.Since(start).Seconds())
 
 	return services, nil
 }

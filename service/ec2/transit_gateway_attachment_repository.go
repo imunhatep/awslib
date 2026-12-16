@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListTransitGatewayAttachmentsByInput(describeInput *ec2.
 
 	p := ec2.NewDescribeTransitGatewayAttachmentsPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeTransitGatewayAttachments", cfg.ResourceTypeTransitGatewayAttachment)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeTransitGatewayAttachments", cfg.ResourceTypeTransitGatewayAttachment)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeTransitGatewayAttachments", cfg.ResourceTypeTransitGatewayAttachment)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeTransitGatewayAttachments", cfg.ResourceTypeTransitGatewayAttachment)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListTransitGatewayAttachmentsByInput(describeInput *ec2.
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeTransitGatewayAttachments", cfg.ResourceTypeTransitGatewayAttachment)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeTransitGatewayAttachments", cfg.ResourceTypeTransitGatewayAttachment)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListTransitGatewayAttachmentsByInput", cfg.ResourceTypeTransitGatewayAttachment)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListTransitGatewayAttachmentsByInput", cfg.ResourceTypeTransitGatewayAttachment)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

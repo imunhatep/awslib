@@ -32,15 +32,11 @@ func (r *AcmRepository) ListCertificatesByInput(query *awsacm.ListCertificatesIn
 
 	p := awsacm.NewListCertificatesPaginator(r.acmClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListCertificates", ccfg.ResourceTypeAcmCertificateSummary)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListCertificates", ccfg.ResourceTypeAcmCertificateSummary)).Inc()
 
 		output, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListCertificates", ccfg.ResourceTypeAcmCertificateSummary)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListCertificates", ccfg.ResourceTypeAcmCertificateSummary)).Inc()
 
 			return certificates, classifyErr(err)
 		}
@@ -50,15 +46,13 @@ func (r *AcmRepository) ListCertificatesByInput(query *awsacm.ListCertificatesIn
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListCertificates", ccfg.ResourceTypeAcmCertificateSummary)).
-			Add(float64(len(certificates)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListCertificates", ccfg.ResourceTypeAcmCertificateSummary)).
+		Add(float64(len(certificates)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListCertificatesByInput", ccfg.ResourceTypeAcmCertificateSummary)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListCertificatesByInput", ccfg.ResourceTypeAcmCertificateSummary)).
+		Observe(time.Since(start).Seconds())
 
 	return certificates, nil
 }
@@ -145,15 +139,11 @@ func (r *AcmRepository) GetCertificateByInput(query *awsacm.DescribeCertificateI
 		return nil, errors.New("CertificateArn cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DescribeCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DescribeCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 	output, err := r.acmClient().DescribeCertificate(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DescribeCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -164,15 +154,13 @@ func (r *AcmRepository) GetCertificateByInput(query *awsacm.DescribeCertificateI
 
 	certificate := NewCertificate(r.client, *output.Certificate)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeCertificate", ccfg.ResourceTypeAcmCertificate)).
-			Inc()
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeCertificate", ccfg.ResourceTypeAcmCertificate)).
+		Inc()
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetCertificateByInput", ccfg.ResourceTypeAcmCertificate)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetCertificateByInput", ccfg.ResourceTypeAcmCertificate)).
+		Observe(time.Since(start).Seconds())
 
 	return &certificate, nil
 }
@@ -193,26 +181,20 @@ func (r *AcmRepository) GetCertificateTags(certificateArn string) (map[string]st
 		return nil, errors.New("CertificateArn cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListTagsForCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListTagsForCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 	output, err := r.acmClient().ListTagsForCertificate(r.ctx, &awsacm.ListTagsForCertificateInput{
 		CertificateArn: aws.String(certificateArn),
 	})
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 		return nil, classifyErr(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetCertificateTags", ccfg.ResourceTypeAcmCertificate)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetCertificateTags", ccfg.ResourceTypeAcmCertificate)).
+		Observe(time.Since(start).Seconds())
 
 	return tagsToMap(output.Tags), nil
 }
@@ -230,24 +212,18 @@ func (r *AcmRepository) RequestCertificate(input *awsacm.RequestCertificateInput
 		return "", errors.New("DomainName cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("RequestCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("RequestCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 	output, err := r.acmClient().RequestCertificate(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("RequestCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("RequestCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 		return "", classifyErr(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("RequestCertificate", ccfg.ResourceTypeAcmCertificate)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("RequestCertificate", ccfg.ResourceTypeAcmCertificate)).
+		Observe(time.Since(start).Seconds())
 
 	return aws.ToString(output.CertificateArn), nil
 }
@@ -264,27 +240,21 @@ func (r *AcmRepository) AddTagsToCertificate(certificateArn string, tags map[str
 		return nil
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("AddTagsToCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("AddTagsToCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 	_, err := r.acmClient().AddTagsToCertificate(r.ctx, &awsacm.AddTagsToCertificateInput{
 		CertificateArn: aws.String(certificateArn),
 		Tags:           tagsFromMap(tags),
 	})
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("AddTagsToCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("AddTagsToCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 		return classifyErr(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("AddTagsToCertificate", ccfg.ResourceTypeAcmCertificate)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("AddTagsToCertificate", ccfg.ResourceTypeAcmCertificate)).
+		Observe(time.Since(start).Seconds())
 
 	return nil
 }
@@ -299,24 +269,18 @@ func (r *AcmRepository) DeleteCertificateByInput(input *awsacm.DeleteCertificate
 		return errors.New("CertificateArn cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DeleteCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DeleteCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 	_, err := r.acmClient().DeleteCertificate(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DeleteCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DeleteCertificate", ccfg.ResourceTypeAcmCertificate)).Inc()
 
 		return classifyErr(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteCertificate", ccfg.ResourceTypeAcmCertificate)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteCertificate", ccfg.ResourceTypeAcmCertificate)).
+		Observe(time.Since(start).Seconds())
 
 	return nil
 }

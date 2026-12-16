@@ -37,18 +37,18 @@ func (c *DataCache) WithHandlers(handlers ...HandlerInterface) *DataCache {
 	}
 }
 
+// Read decodes the entry stored under name into data and reports whether a handler
+// had it. Metrics label the entry with the method part of name only (see keyMethod),
+// so their series stay bounded by the methods called, not the parameters used.
 func (c *DataCache) Read(name string, data interface{}) bool {
 	cacheKey := c.getKey(name)
 	log.Debug().Str("key", cacheKey).Msg("[DataCache.Read] read cache")
+	method := keyMethod(name)
 
 	for _, handler := range c.handlers {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsResourceCacheRead.WithLabelValues(c.namespace, name, handler.Type()).Inc()
-		}
+		metrics.AwsResourceCacheRead.WithLabelValues(c.namespace, method, handler.Type()).Inc()
 		if handler.Read(cacheKey, data) {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsResourceCacheHit.WithLabelValues(c.namespace, name, handler.Type()).Inc()
-			}
+			metrics.AwsResourceCacheHit.WithLabelValues(c.namespace, method, handler.Type()).Inc()
 			return true
 		}
 	}
@@ -68,17 +68,14 @@ func (c *DataCache) Write(name string, data interface{}) error {
 
 	cacheKey := c.getKey(name)
 	log.Debug().Str("key", cacheKey).Msg("[DataCache.Write] write cache")
+	method := keyMethod(name)
 
 	for _, handler := range c.handlers {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsResourceCacheWrite.WithLabelValues(c.namespace, name, handler.Type()).Inc()
-		}
+		metrics.AwsResourceCacheWrite.WithLabelValues(c.namespace, method, handler.Type()).Inc()
 
 		if err := handler.Write(cacheKey, data); err != nil {
 			errors = append(errors, err)
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsResourceCacheError.WithLabelValues(c.namespace, name, handler.Type()).Inc()
-			}
+			metrics.AwsResourceCacheError.WithLabelValues(c.namespace, method, handler.Type()).Inc()
 		}
 	}
 

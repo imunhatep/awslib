@@ -77,22 +77,18 @@ func (r *ResourceGroupsTaggingRepository) GetResourceTagsByArns(arns []string) (
 	mappings := []TagMapping{}
 
 	for _, batch := range chunk(arns, maxArnsPerRead) {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("GetResources", ccfg.ResourceTypeTagMapping)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("GetResources", ccfg.ResourceTypeTagMapping)).
+			Inc()
 
 		// GetResources rejects ResourceARNList alongside any pagination parameter,
 		// so this calls the operation directly instead of paginating: a request
 		// bounded by maxArnsPerRead answers in one page by construction.
 		resp, err := r.taggingClient().GetResources(r.ctx, &awsrgt.GetResourcesInput{ResourceARNList: batch})
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("GetResources", ccfg.ResourceTypeTagMapping)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("GetResources", ccfg.ResourceTypeTagMapping)).
+				Inc()
 
 			return mappings, errors.New(err)
 		}
@@ -102,15 +98,13 @@ func (r *ResourceGroupsTaggingRepository) GetResourceTagsByArns(arns []string) (
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetResources", ccfg.ResourceTypeTagMapping)).
-			Add(float64(len(mappings)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetResources", ccfg.ResourceTypeTagMapping)).
+		Add(float64(len(mappings)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetResourceTagsByArns", ccfg.ResourceTypeTagMapping)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetResourceTagsByArns", ccfg.ResourceTypeTagMapping)).
+		Observe(time.Since(start).Seconds())
 
 	return mappings, nil
 }
@@ -135,19 +129,15 @@ func (r *ResourceGroupsTaggingRepository) getResourceTags(query *awsrgt.GetResou
 
 	p := awsrgt.NewGetResourcesPaginator(r.taggingClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("GetResources", resourceType)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("GetResources", resourceType)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("GetResources", resourceType)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("GetResources", resourceType)).
+				Inc()
 
 			return mappings, errors.New(err)
 		}
@@ -157,15 +147,13 @@ func (r *ResourceGroupsTaggingRepository) getResourceTags(query *awsrgt.GetResou
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetResources", resourceType)).
-			Add(float64(len(mappings)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetResources", resourceType)).
+		Add(float64(len(mappings)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetResourceTags", resourceType)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetResourceTags", resourceType)).
+		Observe(time.Since(start).Seconds())
 
 	log.Debug().
 		Str("accountID", r.client.GetAccountID().String()).
@@ -182,19 +170,15 @@ func (r *ResourceGroupsTaggingRepository) ListTagKeys() ([]string, error) {
 
 	p := awsrgt.NewGetTagKeysPaginator(r.taggingClient(), &awsrgt.GetTagKeysInput{})
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("GetTagKeys", ccfg.ResourceTypeTagMapping)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("GetTagKeys", ccfg.ResourceTypeTagMapping)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("GetTagKeys", ccfg.ResourceTypeTagMapping)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("GetTagKeys", ccfg.ResourceTypeTagMapping)).
+				Inc()
 
 			return keys, errors.New(err)
 		}
@@ -214,19 +198,15 @@ func (r *ResourceGroupsTaggingRepository) ListTagValues(key string) ([]string, e
 
 	p := awsrgt.NewGetTagValuesPaginator(r.taggingClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("GetTagValues", ccfg.ResourceTypeTagMapping)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("GetTagValues", ccfg.ResourceTypeTagMapping)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("GetTagValues", ccfg.ResourceTypeTagMapping)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("GetTagValues", ccfg.ResourceTypeTagMapping)).
+				Inc()
 
 			return values, errors.New(err)
 		}
@@ -258,21 +238,17 @@ func (r *ResourceGroupsTaggingRepository) TagResources(arns []string, tags map[s
 	}
 
 	for _, batch := range chunk(arns, maxArnsPerWrite) {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("TagResources", ccfg.ResourceTypeTagMapping)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("TagResources", ccfg.ResourceTypeTagMapping)).
+			Inc()
 
 		query := &awsrgt.TagResourcesInput{ResourceARNList: batch, Tags: tags}
 
 		resp, err := r.taggingClient().TagResources(r.ctx, query)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("TagResources", ccfg.ResourceTypeTagMapping)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("TagResources", ccfg.ResourceTypeTagMapping)).
+				Inc()
 
 			return failures, errors.New(err)
 		}
@@ -305,21 +281,17 @@ func (r *ResourceGroupsTaggingRepository) UntagResources(arns []string, tagKeys 
 	}
 
 	for _, batch := range chunk(arns, maxArnsPerWrite) {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("UntagResources", ccfg.ResourceTypeTagMapping)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("UntagResources", ccfg.ResourceTypeTagMapping)).
+			Inc()
 
 		query := &awsrgt.UntagResourcesInput{ResourceARNList: batch, TagKeys: tagKeys}
 
 		resp, err := r.taggingClient().UntagResources(r.ctx, query)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("UntagResources", ccfg.ResourceTypeTagMapping)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("UntagResources", ccfg.ResourceTypeTagMapping)).
+				Inc()
 
 			return failures, errors.New(err)
 		}

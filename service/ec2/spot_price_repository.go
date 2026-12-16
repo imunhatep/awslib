@@ -92,15 +92,11 @@ func (r *Ec2Repository) FetchSpotPriceHistoryByInput(query *ec2.DescribeSpotPric
 
 	p := ec2.NewDescribeSpotPriceHistoryPaginator(r.ec2Client(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeSpotPriceHistory", cfg.ResourceTypeInstance)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeSpotPriceHistory", cfg.ResourceTypeInstance)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSpotPriceHistory", cfg.ResourceTypeInstance)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSpotPriceHistory", cfg.ResourceTypeInstance)).Inc()
 
 			return prices, errors.New(err)
 		}
@@ -128,10 +124,8 @@ func (r *Ec2Repository) FetchSpotPriceHistoryByInput(query *ec2.DescribeSpotPric
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeSpotPriceHistory", cfg.ResourceTypeInstance)).Add(float64(len(prices)))
-		metrics.AwsRepoCallDuration.With(r.promLabels("DescribeSpotPriceHistory", cfg.ResourceTypeInstance)).Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeSpotPriceHistory", cfg.ResourceTypeInstance)).Add(float64(len(prices)))
+	metrics.AwsRepoCallDuration.With(r.promLabels("DescribeSpotPriceHistory", cfg.ResourceTypeInstance)).Observe(time.Since(start).Seconds())
 
 	return prices, nil
 }

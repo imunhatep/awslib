@@ -24,19 +24,15 @@ func (r *RdsRepository) ListDBClustersByInput(query *awsrds.DescribeDBClustersIn
 
 	p := awsrds.NewDescribeDBClustersPaginator(r.rdsClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeDBClusters", cfg.ResourceTypeDBCluster)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeDBClusters", cfg.ResourceTypeDBCluster)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeDBClusters", cfg.ResourceTypeDBCluster)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeDBClusters", cfg.ResourceTypeDBCluster)).
+				Inc()
 
 			return clusters, errors.New(err)
 		}
@@ -46,15 +42,13 @@ func (r *RdsRepository) ListDBClustersByInput(query *awsrds.DescribeDBClustersIn
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeDBClusters", cfg.ResourceTypeDBCluster)).
-			Add(float64(len(clusters)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeDBClusters", cfg.ResourceTypeDBCluster)).
+		Add(float64(len(clusters)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListDBClustersByInput", cfg.ResourceTypeDBCluster)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListDBClustersByInput", cfg.ResourceTypeDBCluster)).
+		Observe(time.Since(start).Seconds())
 
 	return clusters, nil
 }

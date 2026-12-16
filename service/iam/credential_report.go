@@ -123,9 +123,7 @@ func (r *IamRepository) GetCredentialReport() ([]CredentialReportEntry, error) {
 
 	var content []byte
 	for attempt := 0; attempt < credentialReportPollAttempts; attempt++ {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).Inc()
 
 		resp, err := r.iamClient().GetCredentialReport(r.ctx, &awsiam.GetCredentialReportInput{})
 		if err == nil {
@@ -138,9 +136,7 @@ func (r *IamRepository) GetCredentialReport() ([]CredentialReportEntry, error) {
 		var notReady *types.CredentialReportNotReadyException
 		var notPresent *types.CredentialReportNotPresentException
 		if !stderrors.As(err, &notReady) && !stderrors.As(err, &notPresent) {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -157,9 +153,7 @@ func (r *IamRepository) GetCredentialReport() ([]CredentialReportEntry, error) {
 	}
 
 	if content == nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).Inc()
 
 		return nil, errors.Errorf(
 			"credential report not ready after %d attempts",
@@ -172,15 +166,13 @@ func (r *IamRepository) GetCredentialReport() ([]CredentialReportEntry, error) {
 		return nil, err
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).
-			Add(float64(len(entries)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).
+		Add(float64(len(entries)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetCredentialReport", cfg.ResourceTypeUser)).
+		Observe(time.Since(start).Seconds())
 
 	return entries, nil
 }
@@ -192,9 +184,7 @@ func (r *IamRepository) GetCredentialReport() ([]CredentialReportEntry, error) {
 // was requested too often, and a report from the last four hours is therefore already
 // available — which is what the caller wanted.
 func (r *IamRepository) generateCredentialReport() error {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GenerateCredentialReport", cfg.ResourceTypeUser)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GenerateCredentialReport", cfg.ResourceTypeUser)).Inc()
 
 	resp, err := r.iamClient().GenerateCredentialReport(r.ctx, &awsiam.GenerateCredentialReportInput{})
 	if err != nil {
@@ -204,9 +194,7 @@ func (r *IamRepository) generateCredentialReport() error {
 			return nil
 		}
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GenerateCredentialReport", cfg.ResourceTypeUser)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GenerateCredentialReport", cfg.ResourceTypeUser)).Inc()
 
 		return errors.New(err)
 	}

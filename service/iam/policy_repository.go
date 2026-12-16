@@ -32,15 +32,11 @@ func (r *IamRepository) ListPoliciesByInput(query *iam.ListPoliciesInput) ([]Pol
 
 	p := iam.NewListPoliciesPaginator(r.iamClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListPolicies", cfg.ResourceTypePolicy)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListPolicies", cfg.ResourceTypePolicy)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListPolicies", cfg.ResourceTypePolicy)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListPolicies", cfg.ResourceTypePolicy)).Inc()
 
 			return policies, errors.New(err)
 		}
@@ -63,25 +59,21 @@ func (r *IamRepository) ListPoliciesByInput(query *iam.ListPoliciesInput) ([]Pol
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListPolicies", cfg.ResourceTypePolicy)).
-			Add(float64(len(policies)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListPolicies", cfg.ResourceTypePolicy)).
+		Add(float64(len(policies)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListPoliciesByInput", cfg.ResourceTypePolicy)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListPoliciesByInput", cfg.ResourceTypePolicy)).
+		Observe(time.Since(start).Seconds())
 
 	return policies, nil
 }
 
 func (r *IamRepository) ListPolicyTags(policy types.Policy) ([]types.Tag, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("ListPolicyTags", cfg.ResourceTypePolicy)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("ListPolicyTags", cfg.ResourceTypePolicy)).
+		Inc()
 
 	query := &iam.ListPolicyTagsInput{PolicyArn: policy.Arn}
 	tagOutput, err := r.iamClient().ListPolicyTags(r.ctx, query)
@@ -96,27 +88,21 @@ func (r *IamRepository) ListPolicyTags(policy types.Policy) ([]types.Tag, error)
 func (r *IamRepository) DescribePolicyByInput(query *iam.GetPolicyInput) (*Policy, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetPolicy", cfg.ResourceTypePolicy)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetPolicy", cfg.ResourceTypePolicy)).Inc()
 
 	resp, err := r.iamClient().GetPolicy(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetPolicy", cfg.ResourceTypePolicy)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetPolicy", cfg.ResourceTypePolicy)).Inc()
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetPolicy", cfg.ResourceTypePolicy)).
-			Add(1)
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetPolicy", cfg.ResourceTypePolicy)).
+		Add(1)
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DescribePolicyByInput", cfg.ResourceTypePolicy)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DescribePolicyByInput", cfg.ResourceTypePolicy)).
+		Observe(time.Since(start).Seconds())
 
 	// GetPolicy does not return tags either — see the note in ListPoliciesByInput.
 	tags, err := r.ListPolicyTags(*resp.Policy)
@@ -140,15 +126,11 @@ func (r *IamRepository) ListAttachedRolePoliciesByInput(query *iam.ListAttachedR
 	start := time.Now()
 	var policies []Policy
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListAttachedRolePolicies", cfg.ResourceTypePolicy)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListAttachedRolePolicies", cfg.ResourceTypePolicy)).Inc()
 
 	policiesOutput, err := r.iamClient().ListAttachedRolePolicies(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ListAttachedRolePolicies", cfg.ResourceTypePolicy)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ListAttachedRolePolicies", cfg.ResourceTypePolicy)).Inc()
 		return policies, errors.New(err)
 	}
 
@@ -162,15 +144,13 @@ func (r *IamRepository) ListAttachedRolePoliciesByInput(query *iam.ListAttachedR
 		policies = append(policies, *policy)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListPolicies", cfg.ResourceTypePolicy)).
-			Add(float64(len(policies)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListPolicies", cfg.ResourceTypePolicy)).
+		Add(float64(len(policies)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListPoliciesByInput", cfg.ResourceTypePolicy)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListPoliciesByInput", cfg.ResourceTypePolicy)).
+		Observe(time.Since(start).Seconds())
 
 	return policies, nil
 }
@@ -211,15 +191,11 @@ func (r *IamRepository) DescribePolicyVersion(policy Policy) (*PolicyVersion, er
 func (r *IamRepository) DescribePolicyVersionByInput(query *iam.GetPolicyVersionInput) (*PolicyVersion, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetPolicyVersion", cfg.ResourceTypePolicy)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetPolicyVersion", cfg.ResourceTypePolicy)).Inc()
 
 	resp, err := r.iamClient().GetPolicyVersion(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetPolicyVersion", cfg.ResourceTypePolicy)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetPolicyVersion", cfg.ResourceTypePolicy)).Inc()
 		return nil, errors.New(err)
 	}
 
@@ -231,15 +207,13 @@ func (r *IamRepository) DescribePolicyVersionByInput(query *iam.GetPolicyVersion
 
 	policyVersion := NewPolicyVersion(*resp.PolicyVersion, policyDocument)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetPolicyVersion", cfg.ResourceTypePolicy)).
-			Add(1)
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetPolicyVersion", cfg.ResourceTypePolicy)).
+		Add(1)
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DescribePolicyVersionByInput", cfg.ResourceTypePolicy)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DescribePolicyVersionByInput", cfg.ResourceTypePolicy)).
+		Observe(time.Since(start).Seconds())
 
 	return &policyVersion, nil
 }

@@ -81,15 +81,11 @@ func (r *CloudWatchRepository) FindMetrics(query *awscw.ListMetricsInput) ([]cwt
 
 	p := awscw.NewListMetricsPaginator(cwclient.GetClient(r.client), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListMetrics")).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListMetrics")).Inc()
 
 		output, err := p.NextPage(r.ctx, r.opts()...)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListMetrics")).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListMetrics")).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -127,15 +123,11 @@ func (r *CloudWatchRepository) FetchMetricData(queries []cwtypes.MetricDataQuery
 		})
 
 		for p.HasMorePages() {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequests.With(r.promLabels("GetMetricData")).Inc()
-			}
+			metrics.AwsApiRequests.With(r.promLabels("GetMetricData")).Inc()
 
 			output, err := p.NextPage(r.ctx, r.opts()...)
 			if err != nil {
-				if metrics.AwsMetricsEnabled {
-					metrics.AwsApiRequestErrors.With(r.promLabels("GetMetricData")).Inc()
-				}
+				metrics.AwsApiRequestErrors.With(r.promLabels("GetMetricData")).Inc()
 
 				return nil, errors.New(err)
 			}

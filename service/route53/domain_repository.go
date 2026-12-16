@@ -24,9 +24,7 @@ func (r *Route53Repository) ListDomainsByInput(query *route53domains.ListDomains
 	nextQuery := *query
 
 	for {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListDomains", ccfg.ResourceTypeRoute53DomainSummary)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListDomains", ccfg.ResourceTypeRoute53DomainSummary)).Inc()
 
 		output, err := r.domainsClient().ListDomains(r.ctx, &nextQuery)
 		if err != nil {
@@ -44,15 +42,13 @@ func (r *Route53Repository) ListDomainsByInput(query *route53domains.ListDomains
 		nextQuery.Marker = output.NextPageMarker
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListDomains", ccfg.ResourceTypeRoute53DomainSummary)).
-			Add(float64(len(domains)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListDomains", ccfg.ResourceTypeRoute53DomainSummary)).
+		Add(float64(len(domains)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListDomainsByInput", ccfg.ResourceTypeRoute53DomainSummary)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListDomainsByInput", ccfg.ResourceTypeRoute53DomainSummary)).
+		Observe(time.Since(start).Seconds())
 
 	return domains, nil
 }
@@ -90,9 +86,7 @@ func (r *Route53Repository) GetDomainByInput(query *route53domains.GetDomainDeta
 		return nil, errors.New("DomainName cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetDomainDetail", ccfg.ResourceTypeRoute53Domain)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetDomainDetail", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 	output, err := r.domainsClient().GetDomainDetail(r.ctx, query)
 	if err != nil {
@@ -113,15 +107,13 @@ func (r *Route53Repository) GetDomainByInput(query *route53domains.GetDomainDeta
 	}
 	domain := NewDomain(r.client, *output, tags)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetDomainDetail", ccfg.ResourceTypeRoute53Domain)).
-			Inc()
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetDomainDetail", ccfg.ResourceTypeRoute53Domain)).
+		Inc()
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetDomainByInput", ccfg.ResourceTypeRoute53Domain)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetDomainByInput", ccfg.ResourceTypeRoute53Domain)).
+		Observe(time.Since(start).Seconds())
 
 	return &domain, nil
 }
@@ -135,26 +127,20 @@ func (r *Route53Repository) ListDomainTags(domainName string) ([]domtypes.Tag, e
 		return nil, errors.New("domainName cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListTagsForDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListTagsForDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 	output, err := r.domainsClient().ListTagsForDomain(r.ctx, &route53domains.ListTagsForDomainInput{
 		DomainName: aws.String(domainName),
 	})
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListDomainTags", ccfg.ResourceTypeRoute53Domain)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListDomainTags", ccfg.ResourceTypeRoute53Domain)).
+		Observe(time.Since(start).Seconds())
 
 	if output.TagList == nil {
 		return []domtypes.Tag{}, nil
@@ -247,24 +233,18 @@ func (r *Route53Repository) RegisterDomain(input *route53domains.RegisterDomainI
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("RegisterDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("RegisterDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 	registrationOp, err := r.domainsClient().RegisterDomain(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("RegisterDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("RegisterDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("RegisterDomain", ccfg.ResourceTypeRoute53Domain)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("RegisterDomain", ccfg.ResourceTypeRoute53Domain)).
+		Observe(time.Since(start).Seconds())
 
 	return registrationOp.OperationId, nil
 }
@@ -277,24 +257,18 @@ func (r *Route53Repository) DeleteDomain(input *route53domains.DeleteDomainInput
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DeleteDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DeleteDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 	resp, err := r.domainsClient().DeleteDomain(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DeleteDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DeleteDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteDomain", ccfg.ResourceTypeRoute53Domain)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteDomain", ccfg.ResourceTypeRoute53Domain)).
+		Observe(time.Since(start).Seconds())
 
 	return resp.OperationId, nil
 }
@@ -307,24 +281,18 @@ func (r *Route53Repository) ChangeTagsForDomain(input *route53domains.UpdateTags
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("UpdateTagsForDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("UpdateTagsForDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 	_, err := r.domainsClient().UpdateTagsForDomain(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("UpdateTagsForDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("UpdateTagsForDomain", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 		return errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ChangeTagsForDomain", ccfg.ResourceTypeRoute53Domain)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ChangeTagsForDomain", ccfg.ResourceTypeRoute53Domain)).
+		Observe(time.Since(start).Seconds())
 
 	return nil
 }
@@ -337,24 +305,18 @@ func (r *Route53Repository) CheckDomainAvailability(input *route53domains.CheckD
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("CheckDomainAvailability", ccfg.ResourceTypeRoute53Domain)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("CheckDomainAvailability", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 	output, err := r.domainsClient().CheckDomainAvailability(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("CheckDomainAvailability", ccfg.ResourceTypeRoute53Domain)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("CheckDomainAvailability", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("CheckDomainAvailability", ccfg.ResourceTypeRoute53Domain)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("CheckDomainAvailability", ccfg.ResourceTypeRoute53Domain)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }
@@ -368,24 +330,18 @@ func (r *Route53Repository) GetOperationDetail(input *route53domains.GetOperatio
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetOperationDetail", ccfg.ResourceTypeRoute53Domain)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetOperationDetail", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 	output, err := r.domainsClient().GetOperationDetail(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetOperationDetail", ccfg.ResourceTypeRoute53Domain)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetOperationDetail", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetOperationDetail", ccfg.ResourceTypeRoute53Domain)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetOperationDetail", ccfg.ResourceTypeRoute53Domain)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }
@@ -398,24 +354,18 @@ func (r *Route53Repository) UpdateDomainNameservers(input *route53domains.Update
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("UpdateDomainNameservers", ccfg.ResourceTypeRoute53Domain)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("UpdateDomainNameservers", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 	output, err := r.domainsClient().UpdateDomainNameservers(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("UpdateDomainNameservers", ccfg.ResourceTypeRoute53Domain)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("UpdateDomainNameservers", ccfg.ResourceTypeRoute53Domain)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("UpdateDomainNameservers", ccfg.ResourceTypeRoute53Domain)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("UpdateDomainNameservers", ccfg.ResourceTypeRoute53Domain)).
+		Observe(time.Since(start).Seconds())
 
 	return output, nil
 }

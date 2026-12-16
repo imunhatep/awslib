@@ -23,19 +23,15 @@ func (r *Ec2Repository) ListVpcPeeringConnectionsByInput(describeInput *ec2.Desc
 
 	p := ec2.NewDescribeVpcPeeringConnectionsPaginator(r.ec2Client(), describeInput)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("DescribeVpcPeeringConnections", cfg.ResourceTypeVPCPeeringConnection)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("DescribeVpcPeeringConnections", cfg.ResourceTypeVPCPeeringConnection)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeVpcPeeringConnections", cfg.ResourceTypeVPCPeeringConnection)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeVpcPeeringConnections", cfg.ResourceTypeVPCPeeringConnection)).
+				Inc()
 
 			return items, errors.New(err)
 		}
@@ -45,17 +41,13 @@ func (r *Ec2Repository) ListVpcPeeringConnectionsByInput(describeInput *ec2.Desc
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeVpcPeeringConnections", cfg.ResourceTypeVPCPeeringConnection)).
-			Add(float64(len(items)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeVpcPeeringConnections", cfg.ResourceTypeVPCPeeringConnection)).
+		Add(float64(len(items)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListVpcPeeringConnectionsByInput", cfg.ResourceTypeVPCPeeringConnection)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListVpcPeeringConnectionsByInput", cfg.ResourceTypeVPCPeeringConnection)).
+		Observe(time.Since(start).Seconds())
 
 	return items, nil
 }

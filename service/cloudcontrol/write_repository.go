@@ -45,22 +45,16 @@ func (r *CloudControlRepository) CreateResourceByInput(query *awscloudcontrol.Cr
 	start := time.Now()
 	resourceType := cfg.ResourceType(aws.ToString(query.TypeName))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("CreateResource", resourceType)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("CreateResource", resourceType)).Inc()
 
 	resp, err := r.cloudcontrolClient().CreateResource(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("CreateResource", resourceType)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("CreateResource", resourceType)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.With(r.promLabels("CreateResource", resourceType)).Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.With(r.promLabels("CreateResource", resourceType)).Observe(time.Since(start).Seconds())
 
 	logProgress("CreateResource", resp.ProgressEvent)
 
@@ -83,22 +77,16 @@ func (r *CloudControlRepository) UpdateResourceByInput(query *awscloudcontrol.Up
 	start := time.Now()
 	resourceType := cfg.ResourceType(aws.ToString(query.TypeName))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("UpdateResource", resourceType)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("UpdateResource", resourceType)).Inc()
 
 	resp, err := r.cloudcontrolClient().UpdateResource(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("UpdateResource", resourceType)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("UpdateResource", resourceType)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.With(r.promLabels("UpdateResource", resourceType)).Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.With(r.promLabels("UpdateResource", resourceType)).Observe(time.Since(start).Seconds())
 
 	logProgress("UpdateResource", resp.ProgressEvent)
 
@@ -119,22 +107,16 @@ func (r *CloudControlRepository) DeleteResourceByInput(query *awscloudcontrol.De
 	start := time.Now()
 	resourceType := cfg.ResourceType(aws.ToString(query.TypeName))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DeleteResource", resourceType)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DeleteResource", resourceType)).Inc()
 
 	resp, err := r.cloudcontrolClient().DeleteResource(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DeleteResource", resourceType)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DeleteResource", resourceType)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.With(r.promLabels("DeleteResource", resourceType)).Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.With(r.promLabels("DeleteResource", resourceType)).Observe(time.Since(start).Seconds())
 
 	logProgress("DeleteResource", resp.ProgressEvent)
 
@@ -148,15 +130,11 @@ func (r *CloudControlRepository) DeleteResourceByInput(query *awscloudcontrol.De
 func (r *CloudControlRepository) DescribeResourceRequest(requestToken string) (*awscloudcontrol.GetResourceRequestStatusOutput, error) {
 	query := &awscloudcontrol.GetResourceRequestStatusInput{RequestToken: aws.String(requestToken)}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetResourceRequestStatus", ccfg.ResourceTypeCloudControlRequest)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetResourceRequestStatus", ccfg.ResourceTypeCloudControlRequest)).Inc()
 
 	resp, err := r.cloudcontrolClient().GetResourceRequestStatus(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetResourceRequestStatus", ccfg.ResourceTypeCloudControlRequest)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetResourceRequestStatus", ccfg.ResourceTypeCloudControlRequest)).Inc()
 
 		return nil, errors.New(err)
 	}
@@ -227,9 +205,7 @@ func isTerminalFailure(status types.OperationStatus) bool {
 func (r *CloudControlRepository) WaitForResourceRequest(requestToken string, maxWait time.Duration) (*types.ProgressEvent, error) {
 	query := &awscloudcontrol.GetResourceRequestStatusInput{RequestToken: aws.String(requestToken)}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetResourceRequestStatus", ccfg.ResourceTypeCloudControlRequest)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetResourceRequestStatus", ccfg.ResourceTypeCloudControlRequest)).Inc()
 
 	waiter := awscloudcontrol.NewResourceRequestSuccessWaiter(r.cloudcontrolClient(), r.waiterOptions...)
 
@@ -238,9 +214,7 @@ func (r *CloudControlRepository) WaitForResourceRequest(requestToken string, max
 		return resp.ProgressEvent, nil
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequestErrors.With(r.promLabels("GetResourceRequestStatus", ccfg.ResourceTypeCloudControlRequest)).Inc()
-	}
+	metrics.AwsApiRequestErrors.With(r.promLabels("GetResourceRequestStatus", ccfg.ResourceTypeCloudControlRequest)).Inc()
 
 	status, statusErr := r.DescribeResourceRequest(requestToken)
 	if statusErr != nil {
@@ -339,15 +313,11 @@ func (r *CloudControlRepository) describeAsResource(resourceType cfg.ResourceTyp
 func (r *CloudControlRepository) CancelResourceRequest(requestToken string) (*types.ProgressEvent, error) {
 	query := &awscloudcontrol.CancelResourceRequestInput{RequestToken: aws.String(requestToken)}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("CancelResourceRequest", ccfg.ResourceTypeCloudControlRequest)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("CancelResourceRequest", ccfg.ResourceTypeCloudControlRequest)).Inc()
 
 	resp, err := r.cloudcontrolClient().CancelResourceRequest(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("CancelResourceRequest", ccfg.ResourceTypeCloudControlRequest)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("CancelResourceRequest", ccfg.ResourceTypeCloudControlRequest)).Inc()
 
 		return nil, errors.New(err)
 	}
@@ -370,15 +340,11 @@ func (r *CloudControlRepository) FindResourceRequests(statuses ...types.Operatio
 
 	p := awscloudcontrol.NewListResourceRequestsPaginator(r.cloudcontrolClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListResourceRequests", ccfg.ResourceTypeCloudControlRequest)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListResourceRequests", ccfg.ResourceTypeCloudControlRequest)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListResourceRequests", ccfg.ResourceTypeCloudControlRequest)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListResourceRequests", ccfg.ResourceTypeCloudControlRequest)).Inc()
 
 			return requests, errors.New(err)
 		}
@@ -386,11 +352,9 @@ func (r *CloudControlRepository) FindResourceRequests(statuses ...types.Operatio
 		requests = append(requests, resp.ResourceRequestStatusSummaries...)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListResourceRequests", ccfg.ResourceTypeCloudControlRequest)).
-			Add(float64(len(requests)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListResourceRequests", ccfg.ResourceTypeCloudControlRequest)).
+		Add(float64(len(requests)))
 
 	return requests, nil
 }

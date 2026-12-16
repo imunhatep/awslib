@@ -31,15 +31,11 @@ func listPages[T any](
 	seen := map[string]bool{}
 
 	for {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels(method, resourceType)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels(method, resourceType)).Inc()
 
 		items, next, err := fetch(marker)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels(method, resourceType)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels(method, resourceType)).Inc()
 
 			return nil, classifyErr(err)
 		}
@@ -64,10 +60,6 @@ func listPages[T any](
 // repository-level listing, under the API method and the repository method
 // respectively, matching the labels the distribution listing uses.
 func (r *CloudFrontRepository) observeList(apiMethod, repoMethod string, resourceType cfg.ResourceType, count int, start time.Time) {
-	if !metrics.AwsMetricsEnabled {
-		return
-	}
-
 	metrics.AwsApiResourcesFetched.
 		With(r.promLabels(apiMethod, resourceType)).
 		Add(float64(count))

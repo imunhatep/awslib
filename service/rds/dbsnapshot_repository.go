@@ -19,17 +19,13 @@ func (r *RdsRepository) ListDbSnapshotsByInput(query *rds.DescribeDBSnapshotsInp
 
 	p := rds.NewDescribeDBSnapshotsPaginator(r.rdsClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeDBSnapshots", cfg.ResourceTypeDBSnapshot)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeDBSnapshots", cfg.ResourceTypeDBSnapshot)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeDBSnapshots", cfg.ResourceTypeDBSnapshot)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeDBSnapshots", cfg.ResourceTypeDBSnapshot)).
+				Inc()
 
 			return snapshots, errors.New(err)
 		}
@@ -39,15 +35,13 @@ func (r *RdsRepository) ListDbSnapshotsByInput(query *rds.DescribeDBSnapshotsInp
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeDbSnapshots", cfg.ResourceTypeDBSnapshot)).
-			Add(float64(len(snapshots)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeDbSnapshots", cfg.ResourceTypeDBSnapshot)).
+		Add(float64(len(snapshots)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListDbInstancesByInput", cfg.ResourceTypeDBSnapshot)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListDbInstancesByInput", cfg.ResourceTypeDBSnapshot)).
+		Observe(time.Since(start).Seconds())
 
 	return snapshots, nil
 }

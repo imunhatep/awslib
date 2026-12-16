@@ -49,11 +49,9 @@ func (r *EMRServerlessRepository) ListApplicationsActive() ([]Application, error
 
 	applications, err := r.ListApplicationsByInput(query)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListApplicationsActive", cfg.ResourceTypeEmrServerlessApplication)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListApplicationsActive", cfg.ResourceTypeEmrServerlessApplication)).
+		Observe(time.Since(start).Seconds())
 
 	return applications, err
 }
@@ -70,19 +68,15 @@ func (r *EMRServerlessRepository) ListApplicationsByInput(query *awsemr.ListAppl
 
 	p := awsemr.NewListApplicationsPaginator(r.emrserverlessClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("ListApplications", cfg.ResourceTypeEmrServerlessApplication)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("ListApplications", cfg.ResourceTypeEmrServerlessApplication)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("ListApplications", cfg.ResourceTypeEmrServerlessApplication)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("ListApplications", cfg.ResourceTypeEmrServerlessApplication)).
+				Inc()
 
 			return applications, errors.New(err)
 		}
@@ -103,15 +97,13 @@ func (r *EMRServerlessRepository) ListApplicationsByInput(query *awsemr.ListAppl
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListApplications", cfg.ResourceTypeEmrServerlessApplication)).
-			Add(float64(len(applications)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListApplications", cfg.ResourceTypeEmrServerlessApplication)).
+		Add(float64(len(applications)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListApplicationsByInput", cfg.ResourceTypeEmrServerlessApplication)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListApplicationsByInput", cfg.ResourceTypeEmrServerlessApplication)).
+		Observe(time.Since(start).Seconds())
 
 	return applications, nil
 }
@@ -130,11 +122,9 @@ func (r *EMRServerlessRepository) DescribeApplicationByInput(query *awsemr.GetAp
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("GetApplication", cfg.ResourceTypeEmrServerlessApplication)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("GetApplication", cfg.ResourceTypeEmrServerlessApplication)).
+		Inc()
 
 	emrApp, err := r.emrserverlessClient().GetApplication(r.ctx, query)
 	if err != nil {
@@ -142,22 +132,18 @@ func (r *EMRServerlessRepository) DescribeApplicationByInput(query *awsemr.GetAp
 			Str("application", aws.ToString(query.ApplicationId)).
 			Msg("EMRServerlessRepository.DescribeApplication] failed to fetch EMR Serverless Application details")
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("GetApplication", cfg.ResourceTypeEmrServerlessApplication)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("GetApplication", cfg.ResourceTypeEmrServerlessApplication)).
+			Inc()
 
 		return nil, err
 	}
 
 	application := NewApplication(r.client, emrApp.Application)
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DescribeApplication", cfg.ResourceTypeEmrServerlessApplication)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DescribeApplication", cfg.ResourceTypeEmrServerlessApplication)).
+		Observe(time.Since(start).Seconds())
 
 	return &application, nil
 }

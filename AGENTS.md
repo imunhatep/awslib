@@ -98,8 +98,11 @@ request waits for a token first:
   control plane). `Global` services (IAM, Route 53, CloudFront, …) key by account only.
   Where a quota differs by region the lowest value is used.
   `TestDefaultLimitsKeyedBySdkServiceID` fails on a key that is not a real `ServiceID`.
-- Metrics: `api_rate_limit_wait_count` / `api_rate_limit_wait_seconds`
-  (`account_id`, `region`, `service`, `operation`), recorded when a wait exceeds 1ms.
+- Metrics (see `docs/monitoring.md`): per bucket `api_rate_limit_request_count`, `_rps`, `_burst`,
+  `_quota_rps` (`account_id`, `region`, `service`, `bucket`); per operation
+  `api_rate_limit_wait_count` / `api_rate_limit_wait_seconds` (recorded when a wait exceeds 1ms)
+  and `api_throttled_count` (`account_id`, `region`, `service`, `operation`). `region` is `global`
+  for a Global service on all of them (`Limiter.bucketRegion`), so they join.
 
 ### 2. Service layer — repositories & entities (`service/`)
 
@@ -109,7 +112,7 @@ Each AWS service has a package under `service/<name>/` (ec2, s3, rds, ...). With
   constructed via `NewXxxRepository(ctx, client)`. It obtains SDK clients through the generated
   `provider/v3/clients/<name>.GetClient(client)` wrappers.
 - `*_repository.go` files — hand-written `Get*`/`List*` methods that paginate the SDK and emit
-  Prometheus metrics (guarded by `metrics.AwsMetricsEnabled`) via a `promLabels(...)` helper.
+  Prometheus metrics via a `promLabels(...)` helper.
 - Entity files (e.g. `instance.go`, `volume.go`) — resource wrappers that embed both
   `service.AbstractResource` and the raw SDK type, and satisfy `service.ResourceInterface`
   (`service/resource.go`): `GetAccountID/GetRegion/GetType/GetArn/GetId/GetName/GetCreatedAt/GetTags`.
@@ -511,7 +514,9 @@ User docs: `docs/athena.md`. Modelled on Logs Insights: `RunQuery` starts, polls
 #### CloudTrail lookups (`service/cloudtrail`)
 
 - **`ListEventsByLookupCached(dc, lookup)` is the CloudTrail cache**, older than code generation
-  and used by cloudevo; it keys on `LookupMiddleware.Hash()` in a per-lookup namespace.
+  and used by cloudevo; it keys on `cache.Key(ResourceTypeTrailEvent, lookup)`, i.e. on
+  `LookupMiddleware.Hash()`, in the `<account>:<region>:cloudtrail` namespace. The hash was once
+  in the namespace, which made the cache metrics, labelled by namespace, grow per lookup.
   `generate-cached` skips every method that takes a `*cache.DataCache` (`takesCache`), since
   wrapping one stored each result twice. The generated `ListEventsByLookup` keys on `Hash()`
   too, through `cache.Hashable`; before that interface existed it keyed on `%+v` of the builder
@@ -559,7 +564,11 @@ the public `DataCache` API.
 - Logging uses `github.com/rs/zerolog` with bracketed `[Type.Method]` message prefixes; verbosity is
   set globally via `zerolog.SetGlobalLevel` (see the `setLogLevel` example in `docs/provider.md`).
 - Collection helpers come from `github.com/imunhatep/gocollection` (`slice`, `dict`).
-- Prometheus metrics live in `metrics/` and are always guarded by `if metrics.AwsMetricsEnabled`.
+- Prometheus metrics live in `metrics/`. Every metric exists from package load and is recorded
+  unconditionally, so call sites do not check `metrics.AwsMetricsEnabled`. That flag only reports
+  whether `InitMetrics` registered them. Never label a metric with a value that grows per call
+  (a full cache key, a lookup hash, a time window). `DataCache` labels with `keyMethod(name)`.
+  User docs: `docs/monitoring.md`.
 - Use `podman`, not `docker`, for any container operations.
 
 ## Adding a new AWS service

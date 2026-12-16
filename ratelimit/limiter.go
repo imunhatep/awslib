@@ -8,7 +8,9 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
+	"github.com/aws/aws-sdk-go-v2/aws/retry"
 	"github.com/aws/smithy-go/middleware"
 	"github.com/go-errors/errors"
 	"github.com/imunhatep/awslib/metrics"
@@ -20,6 +22,9 @@ const MiddlewareID = "AwslibRateLimit"
 
 // globalRegion stands in for the region in the bucket key of a Global service.
 const globalRegion = "global"
+
+// sharedBucket names the bucket every operation of a service draws from.
+const sharedBucket = "*"
 
 // Limiter holds one token bucket per (account, region, service, bucket) and makes
 // each request attempt wait for a token. It is safe for concurrent use, and one
@@ -69,8 +74,8 @@ func (l *Limiter) Wait(ctx context.Context, account, region, service, operation 
 	start := time.Now()
 
 	if shared != nil {
-		if err := l.bucket(account, region, service, "*", *shared).Wait(ctx); err != nil {
-			return errors.New(err)
+		if err := l.take(ctx, account, region, service, sharedBucket, *shared); err != nil {
+			return err
 		}
 	}
 
@@ -80,12 +85,12 @@ func (l *Limiter) Wait(ctx context.Context, account, region, service, operation 
 			name = operation
 		}
 
-		if err := l.bucket(account, region, service, name, limit).Wait(ctx); err != nil {
-			return errors.New(err)
+		if err := l.take(ctx, account, region, service, name, limit); err != nil {
+			return err
 		}
 	}
 
-	if waited := time.Since(start); waited >= time.Millisecond && metrics.AwsMetricsEnabled {
+	if waited := time.Since(start); waited >= time.Millisecond {
 		labels := map[string]string{"account_id": account, "region": region, "service": service, "operation": operation}
 		metrics.AwsRateLimitWaits.With(labels).Inc()
 		metrics.AwsRateLimitWaitSeconds.With(labels).Add(waited.Seconds())
@@ -94,8 +99,35 @@ func (l *Limiter) Wait(ctx context.Context, account, region, service, operation 
 	return nil
 }
 
+// bucketRegion is the region the buckets of service/operation are keyed and labelled
+// by: "global" for a Global service, region otherwise. The throttle counter uses it
+// too, so it joins the bucket metrics. A nil Limiter has no table and keeps region.
+func (l *Limiter) bucketRegion(region, service, operation string) string {
+	if l == nil {
+		return region
+	}
+
+	if _, _, scope := l.cfg.limitFor(service, operation); scope == Global {
+		return globalRegion
+	}
+
+	return region
+}
+
+// take waits for a token from one bucket and counts the request against it.
+func (l *Limiter) take(ctx context.Context, account, region, service, name string, limit Limit) error {
+	if err := l.bucket(account, region, service, name, limit).Wait(ctx); err != nil {
+		return errors.New(err)
+	}
+
+	metrics.AwsRateLimitRequests.With(bucketLabels(account, region, service, name)).Inc()
+
+	return nil
+}
+
 // bucket returns the token bucket for one key, creating it at the configured share
-// of limit.
+// of limit. A new bucket publishes its limits, so every bucket that has seen a
+// request has them next to its request count.
 func (l *Limiter) bucket(account, region, service, name string, limit Limit) *rate.Limiter {
 	key := strings.Join([]string{account, region, service, name}, "|")
 
@@ -110,7 +142,16 @@ func (l *Limiter) bucket(account, region, service, name string, limit Limit) *ra
 	bucket := rate.NewLimiter(rate.Limit(rps), burst)
 	l.buckets[key] = bucket
 
+	labels := bucketLabels(account, region, service, name)
+	metrics.AwsRateLimitRPS.With(labels).Set(rps)
+	metrics.AwsRateLimitBurst.With(labels).Set(float64(burst))
+	metrics.AwsRateLimitQuotaRPS.With(labels).Set(limit.RPS)
+
 	return bucket
+}
+
+func bucketLabels(account, region, service, name string) map[string]string {
+	return map[string]string{"account_id": account, "region": region, "service": service, "bucket": name}
 }
 
 // effective scales a documented limit by share. The burst never drops below one,
@@ -136,13 +177,21 @@ func Middleware(limiter func() *Limiter, account, region func() string) func(*mi
 		step := middleware.FinalizeMiddlewareFunc(MiddlewareID, func(
 			ctx context.Context, in middleware.FinalizeInput, next middleware.FinalizeHandler,
 		) (middleware.FinalizeOutput, middleware.Metadata, error) {
-			err := limiter().Wait(ctx, account(), region(),
-				awsmiddleware.GetServiceID(ctx), awsmiddleware.GetOperationName(ctx))
-			if err != nil {
+			service, operation := awsmiddleware.GetServiceID(ctx), awsmiddleware.GetOperationName(ctx)
+
+			if err := limiter().Wait(ctx, account(), region(), service, operation); err != nil {
 				return middleware.FinalizeOutput{}, middleware.Metadata{}, err
 			}
 
-			return next.HandleFinalize(ctx, in)
+			out, metadata, err := next.HandleFinalize(ctx, in)
+			if err != nil && isThrottle(err) {
+				metrics.AwsApiThrottled.With(map[string]string{
+					"account_id": account(), "region": limiter().bucketRegion(region(), service, operation),
+					"service": service, "operation": operation,
+				}).Inc()
+			}
+
+			return out, metadata, err
 		})
 
 		if _, ok := stack.Finalize.Get("Retry"); ok {
@@ -151,6 +200,14 @@ func Middleware(limiter func() *Limiter, account, region func() string) func(*mi
 
 		return stack.Finalize.Add(step, middleware.After)
 	}
+}
+
+// isThrottle reports an error AWS returned because a quota was exhausted, by the
+// codes the SDK retryer treats as throttling. Counted whether or not a limiter is
+// installed: a throttle under the limiter means the account's quota is used up by
+// something else as well, or the documented limit in the table is wrong.
+func isThrottle(err error) bool {
+	return retry.IsErrorThrottles(retry.DefaultThrottles).IsErrorThrottle(err) == aws.TrueTernary
 }
 
 var defaultLimiter atomic.Pointer[Limiter]

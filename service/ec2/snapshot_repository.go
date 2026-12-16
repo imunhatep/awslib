@@ -22,15 +22,11 @@ func (r *Ec2Repository) ListSnapshotsByInput(query *ec2.DescribeSnapshotsInput) 
 	p := ec2.NewDescribeSnapshotsPaginator(r.ec2Client(), query)
 
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeSnapshots", ccfg.ResourceTypeSnapshot)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeSnapshots", ccfg.ResourceTypeSnapshot)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSnapshots", ccfg.ResourceTypeSnapshot)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeSnapshots", ccfg.ResourceTypeSnapshot)).Inc()
 
 			return snapshots, errors.New(err)
 		}
@@ -40,17 +36,13 @@ func (r *Ec2Repository) ListSnapshotsByInput(query *ec2.DescribeSnapshotsInput) 
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeSnapshots", ccfg.ResourceTypeSnapshot)).
-			Add(float64(len(snapshots)))
-	}
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeSnapshots", ccfg.ResourceTypeSnapshot)).
+		Add(float64(len(snapshots)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListSnapshotsByInput", ccfg.ResourceTypeSnapshot)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListSnapshotsByInput", ccfg.ResourceTypeSnapshot)).
+		Observe(time.Since(start).Seconds())
 
 	return snapshots, nil
 }

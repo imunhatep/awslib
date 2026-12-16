@@ -20,16 +20,12 @@ func (r *Ec2Repository) ListInstancesByInput(query *ec2.DescribeInstancesInput) 
 
 	p := ec2.NewDescribeInstancesPaginator(r.ec2Client(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeInstances", cfg.ResourceTypeInstance)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeInstances", cfg.ResourceTypeInstance)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
 			// metrics
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeInstances", cfg.ResourceTypeInstance)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeInstances", cfg.ResourceTypeInstance)).Inc()
 
 			return instances, errors.New(err)
 		}
@@ -42,13 +38,9 @@ func (r *Ec2Repository) ListInstancesByInput(query *ec2.DescribeInstancesInput) 
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeInstances", cfg.ResourceTypeInstance)).Add(float64(len(instances)))
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeInstances", cfg.ResourceTypeInstance)).Add(float64(len(instances)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.With(r.promLabels("DescribeInstances", cfg.ResourceTypeInstance)).Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.With(r.promLabels("DescribeInstances", cfg.ResourceTypeInstance)).Observe(time.Since(start).Seconds())
 
 	return instances, nil
 }
@@ -59,15 +51,11 @@ func (r *Ec2Repository) GetInstanceTypes() ([]types.InstanceType, error) {
 
 	paginator := ec2.NewDescribeInstanceTypesPaginator(r.ec2Client(), &ec2.DescribeInstanceTypesInput{})
 	for paginator.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeInstanceTypes", cfg.ResourceTypeInstance)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeInstanceTypes", cfg.ResourceTypeInstance)).Inc()
 
 		resp, err := paginator.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeInstanceTypes", cfg.ResourceTypeInstance)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeInstanceTypes", cfg.ResourceTypeInstance)).Inc()
 
 			return instanceTypes, errors.New(err)
 		}
@@ -77,13 +65,9 @@ func (r *Ec2Repository) GetInstanceTypes() ([]types.InstanceType, error) {
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeInstanceTypes", cfg.ResourceTypeInstance)).Add(float64(len(instanceTypes)))
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("DescribeInstanceTypes", cfg.ResourceTypeInstance)).Add(float64(len(instanceTypes)))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.With(r.promLabels("DescribeInstanceTypes", cfg.ResourceTypeInstance)).Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.With(r.promLabels("DescribeInstanceTypes", cfg.ResourceTypeInstance)).Observe(time.Since(start).Seconds())
 
 	return instanceTypes, nil
 }

@@ -59,11 +59,9 @@ func (r *HealthRepository) ListEventsDetailsByInput(query *awshealth.DescribeEve
 	start := time.Now()
 	var eventDetails []types.EventDetails
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DescribeEvents", ccfg.ResourceTypeHealthEvent)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DescribeEvents", ccfg.ResourceTypeHealthEvent)).
+		Inc()
 
 	output, err := r.healthClient().DescribeEvents(r.ctx, query)
 	if err != nil {
@@ -80,11 +78,9 @@ func (r *HealthRepository) ListEventsDetailsByInput(query *awshealth.DescribeEve
 		// Call the DescribeEventDetails operation
 		details, err := r.healthClient().DescribeEventDetails(r.ctx, detailsInput)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeEventDetails", ccfg.ResourceTypeHealthEvent)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeEventDetails", ccfg.ResourceTypeHealthEvent)).
+				Inc()
 
 			log.Error().Err(err).Msg("[ListEventsByInput] failed to describe event details")
 
@@ -96,11 +92,9 @@ func (r *HealthRepository) ListEventsDetailsByInput(query *awshealth.DescribeEve
 		}
 
 		for _, failedEvent := range details.FailedSet {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("DescribeEventDetails", ccfg.ResourceTypeHealthEvent)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("DescribeEventDetails", ccfg.ResourceTypeHealthEvent)).
+				Inc()
 
 			log.Error().
 				Str("arn", *failedEvent.EventArn).
@@ -110,15 +104,13 @@ func (r *HealthRepository) ListEventsDetailsByInput(query *awshealth.DescribeEve
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeEvents", ccfg.ResourceTypeHealthEvent)).
-			Add(float64(len(eventDetails)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeEvents", ccfg.ResourceTypeHealthEvent)).
+		Add(float64(len(eventDetails)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListEventsDetailsByInput", ccfg.ResourceTypeHealthEvent)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListEventsDetailsByInput", ccfg.ResourceTypeHealthEvent)).
+		Observe(time.Since(start).Seconds())
 
 	return eventDetails, nil
 }

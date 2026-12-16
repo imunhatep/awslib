@@ -51,9 +51,7 @@ func (r *S3Repository) FetchPrefixUsage(bucket, prefix string, stopAbove int64) 
 	redirected := false
 
 	for {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListObjectsV2", cfg.ResourceTypeBucket)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListObjectsV2", cfg.ResourceTypeBucket)).Inc()
 
 		out, err := api.ListObjectsV2(r.ctx, &awss3.ListObjectsV2Input{
 			Bucket:            aws.String(bucket),
@@ -61,9 +59,7 @@ func (r *S3Repository) FetchPrefixUsage(bucket, prefix string, stopAbove int64) 
 			ContinuationToken: token,
 		}, opts...)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListObjectsV2", cfg.ResourceTypeBucket)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListObjectsV2", cfg.ResourceTypeBucket)).Inc()
 
 			if region := redirectRegion(err); region != "" && !redirected && token == nil {
 				redirected = true

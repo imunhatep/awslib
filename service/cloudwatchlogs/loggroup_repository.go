@@ -71,17 +71,13 @@ func (r *CloudWatchLogsRepository) ListLogGroupsByInput(query *awscloudwatchlogs
 	start := time.Now()
 	logGroups := []LogGroup{}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DescribeLogGroups", ccfg.ResourceTypeCloudWatchLogGroup)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DescribeLogGroups", ccfg.ResourceTypeCloudWatchLogGroup)).Inc()
 
 	resp, err := r.cloudwatchlogsClient().DescribeLogGroups(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.
-				With(r.promLabels("DescribeLogGroups", ccfg.ResourceTypeCloudWatchLogGroup)).
-				Inc()
-		}
+		metrics.AwsApiRequestErrors.
+			With(r.promLabels("DescribeLogGroups", ccfg.ResourceTypeCloudWatchLogGroup)).
+			Inc()
 
 		return logGroups, errors.New(err)
 	}
@@ -97,25 +93,21 @@ func (r *CloudWatchLogsRepository) ListLogGroupsByInput(query *awscloudwatchlogs
 		logGroups = append(logGroups, table)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeLogGroups", ccfg.ResourceTypeCloudWatchLogGroup)).
-			Add(float64(len(logGroups)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeLogGroups", ccfg.ResourceTypeCloudWatchLogGroup)).
+		Add(float64(len(logGroups)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListLogGroupsByInput", ccfg.ResourceTypeCloudWatchLogGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListLogGroupsByInput", ccfg.ResourceTypeCloudWatchLogGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return logGroups, nil
 }
 
 func (r *CloudWatchLogsRepository) GetLogGroupTags(logGroup types.LogGroup) (map[string]string, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("GetBucketTagging", ccfg.ResourceTypeCloudWatchLogGroup)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("GetBucketTagging", ccfg.ResourceTypeCloudWatchLogGroup)).
+		Inc()
 
 	query := &awscloudwatchlogs.ListTagsForResourceInput{ResourceArn: logGroup.LogGroupArn}
 	tagsOutput, err := r.cloudwatchlogsClient().ListTagsForResource(r.ctx, query)

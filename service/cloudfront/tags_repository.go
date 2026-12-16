@@ -148,15 +148,11 @@ func (r *CloudFrontRepository) sweepTags(src tagSource) (map[string][]cftypes.Ta
 		ResourceTypeFilters: []string{src.filter},
 	})
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("GetResources", src.resourceType)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("GetResources", src.resourceType)).Inc()
 
 		page, err := p.NextPage(r.ctx, inUsEast1)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("GetResources", src.resourceType)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("GetResources", src.resourceType)).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -212,17 +208,13 @@ func (r *CloudFrontRepository) listTagsForResource(resourceArn string, resourceT
 		return nil, errors.New("resource ARN cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", resourceType)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", resourceType)).Inc()
 
 	output, err := r.cloudFrontClient().ListTagsForResource(r.ctx, &awscf.ListTagsForResourceInput{
 		Resource: aws.String(resourceArn),
 	}, func(o *awscf.Options) { o.RetryMaxAttempts = tagFetchMaxAttempts })
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForResource", resourceType)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForResource", resourceType)).Inc()
 
 		return nil, classifyErr(err)
 	}

@@ -22,9 +22,7 @@ func (r *Route53Repository) ListHostedZonesByInput(query *awsr53.ListHostedZones
 	marker := ""
 
 	for {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListHostedZones", cfg.ResourceTypeRoute53HostedZone)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListHostedZones", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 		// Set the marker for pagination if this is not the first request
 		if marker != "" {
@@ -41,11 +39,9 @@ func (r *Route53Repository) ListHostedZonesByInput(query *awsr53.ListHostedZones
 			hostedZones = append(hostedZones, NewHostedZone(r.client, hostedZone, nil, []types.VPC{}, r.hostedZoneTags(hostedZone)))
 		}
 
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiResourcesFetched.
-				With(r.promLabels("ListHostedZones", cfg.ResourceTypeRoute53HostedZone)).
-				Add(float64(len(output.HostedZones)))
-		}
+		metrics.AwsApiResourcesFetched.
+			With(r.promLabels("ListHostedZones", cfg.ResourceTypeRoute53HostedZone)).
+			Add(float64(len(output.HostedZones)))
 
 		// Check if there are more results to fetch
 		if !output.IsTruncated {
@@ -60,11 +56,9 @@ func (r *Route53Repository) ListHostedZonesByInput(query *awsr53.ListHostedZones
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListHostedZonesByInput", cfg.ResourceTypeRoute53HostedZone)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListHostedZonesByInput", cfg.ResourceTypeRoute53HostedZone)).
+		Observe(time.Since(start).Seconds())
 
 	return hostedZones, nil
 }
@@ -83,27 +77,21 @@ func (r *Route53Repository) ListHostedZoneTags(hostedZoneID string) ([]types.Tag
 		return nil, errors.New("hostedZoneID cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeRoute53HostedZone)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 	output, err := r.route53Client().ListTagsForResource(r.ctx, &awsr53.ListTagsForResourceInput{
 		ResourceId:   aws.String(id),
 		ResourceType: types.TagResourceTypeHostedzone,
 	})
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeRoute53HostedZone)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ListTagsForResource", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListHostedZoneTags", cfg.ResourceTypeRoute53HostedZone)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListHostedZoneTags", cfg.ResourceTypeRoute53HostedZone)).
+		Observe(time.Since(start).Seconds())
 
 	if output.ResourceTagSet == nil {
 		return []types.Tag{}, nil
@@ -141,9 +129,7 @@ func (r *Route53Repository) hostedZoneTags(hostedZone types.HostedZone) []types.
 func (r *Route53Repository) GetHostedZoneByInput(query *awsr53.GetHostedZoneInput) (*HostedZone, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 	output, err := r.route53Client().GetHostedZone(r.ctx, query)
 	if err != nil {
@@ -155,15 +141,13 @@ func (r *Route53Repository) GetHostedZoneByInput(query *awsr53.GetHostedZoneInpu
 	}
 
 	hostedZone := NewHostedZone(r.client, *output.HostedZone, output.DelegationSet, output.VPCs, r.hostedZoneTags(*output.HostedZone))
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).
-			Inc()
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).
+		Inc()
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetHostedZoneByInput", cfg.ResourceTypeRoute53HostedZone)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetHostedZoneByInput", cfg.ResourceTypeRoute53HostedZone)).
+		Observe(time.Since(start).Seconds())
 
 	return &hostedZone, nil
 }
@@ -176,15 +160,11 @@ func (r *Route53Repository) CreateHostedZone(input *awsr53.CreateHostedZoneInput
 
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("CreateHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("CreateHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 	output, err := r.route53Client().CreateHostedZone(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("CreateHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("CreateHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 		return nil, errors.New(err)
 	}
@@ -197,24 +177,18 @@ func (r *Route53Repository) CreateHostedZone(input *awsr53.CreateHostedZoneInput
 	getQuery := &awsr53.GetHostedZoneInput{Id: output.HostedZone.Id}
 	getOutput, err := r.route53Client().GetHostedZone(r.ctx, getQuery)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Add(1)
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Add(1)
 
 	hostedZone := NewHostedZone(r.client, *getOutput.HostedZone, getOutput.DelegationSet, getOutput.VPCs, r.hostedZoneTags(*getOutput.HostedZone))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("CreateHostedZone", cfg.ResourceTypeRoute53HostedZone)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("CreateHostedZone", cfg.ResourceTypeRoute53HostedZone)).
+		Observe(time.Since(start).Seconds())
 
 	return &hostedZone, nil
 }
@@ -223,17 +197,13 @@ func (r *Route53Repository) CreateHostedZone(input *awsr53.CreateHostedZoneInput
 func (r *Route53Repository) UpdateHostedZoneComment(input *awsr53.UpdateHostedZoneCommentInput) (*HostedZone, error) {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("UpdateHostedZoneComment", cfg.ResourceTypeRoute53HostedZone)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("UpdateHostedZoneComment", cfg.ResourceTypeRoute53HostedZone)).
+		Inc()
 
 	output, err := r.route53Client().UpdateHostedZoneComment(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("UpdateHostedZoneComment", cfg.ResourceTypeRoute53HostedZone)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("UpdateHostedZoneComment", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 		return nil, errors.New(err)
 	}
@@ -246,24 +216,18 @@ func (r *Route53Repository) UpdateHostedZoneComment(input *awsr53.UpdateHostedZo
 	getQuery := &awsr53.GetHostedZoneInput{Id: output.HostedZone.Id}
 	getOutput, err := r.route53Client().GetHostedZone(r.ctx, getQuery)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 		return nil, errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Add(1)
-	}
+	metrics.AwsApiResourcesFetched.With(r.promLabels("GetHostedZone", cfg.ResourceTypeRoute53HostedZone)).Add(1)
 
 	hostedZone := NewHostedZone(r.client, *getOutput.HostedZone, getOutput.DelegationSet, getOutput.VPCs, r.hostedZoneTags(*getOutput.HostedZone))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("UpdateHostedZoneComment", cfg.ResourceTypeRoute53HostedZone)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("UpdateHostedZoneComment", cfg.ResourceTypeRoute53HostedZone)).
+		Observe(time.Since(start).Seconds())
 
 	return &hostedZone, nil
 }
@@ -272,26 +236,20 @@ func (r *Route53Repository) UpdateHostedZoneComment(input *awsr53.UpdateHostedZo
 func (r *Route53Repository) DeleteHostedZoneByInput(input *awsr53.DeleteHostedZoneInput) error {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("DeleteHostedZone", cfg.ResourceTypeRoute53HostedZone)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("DeleteHostedZone", cfg.ResourceTypeRoute53HostedZone)).
+		Inc()
 
 	_, err := r.route53Client().DeleteHostedZone(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DeleteHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DeleteHostedZone", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 		return errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteHostedZone", cfg.ResourceTypeRoute53HostedZone)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteHostedZone", cfg.ResourceTypeRoute53HostedZone)).
+		Observe(time.Since(start).Seconds())
 
 	return nil
 }
@@ -300,26 +258,20 @@ func (r *Route53Repository) DeleteHostedZoneByInput(input *awsr53.DeleteHostedZo
 func (r *Route53Repository) ChangeTagsForHostedZone(input *awsr53.ChangeTagsForResourceInput) error {
 	start := time.Now()
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.
-			With(r.promLabels("ChangeTagsForResource", cfg.ResourceTypeRoute53HostedZone)).
-			Inc()
-	}
+	metrics.AwsApiRequests.
+		With(r.promLabels("ChangeTagsForResource", cfg.ResourceTypeRoute53HostedZone)).
+		Inc()
 
 	_, err := r.route53Client().ChangeTagsForResource(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("ChangeTagsForResource", cfg.ResourceTypeRoute53HostedZone)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("ChangeTagsForResource", cfg.ResourceTypeRoute53HostedZone)).Inc()
 
 		return errors.New(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ChangeTagsForResource", cfg.ResourceTypeRoute53HostedZone)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ChangeTagsForResource", cfg.ResourceTypeRoute53HostedZone)).
+		Observe(time.Since(start).Seconds())
 
 	return nil
 }

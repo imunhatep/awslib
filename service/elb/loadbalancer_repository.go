@@ -73,15 +73,11 @@ func (r *LoadBalancerRepository) ListLoadBalancersByInput(query *awselbv2.Descri
 
 	p := awselbv2.NewDescribeLoadBalancersPaginator(r.elbv2Client(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeLoadBalancerV2)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeLoadBalancerV2)).Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeLoadBalancerV2)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeLoadBalancerV2)).Inc()
 
 			return nil, errors.New(err)
 		}
@@ -104,23 +100,19 @@ func (r *LoadBalancerRepository) ListLoadBalancersByInput(query *awselbv2.Descri
 		balancers = append(balancers, NewLoadBalancer(r.client, lb, tags[aws.ToString(lb.LoadBalancerArn)]))
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeLoadBalancerV2)).
-			Add(float64(len(balancers)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("DescribeLoadBalancers", cfg.ResourceTypeLoadBalancerV2)).
+		Add(float64(len(balancers)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListLoadBalancersByInput", cfg.ResourceTypeLoadBalancerV2)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListLoadBalancersByInput", cfg.ResourceTypeLoadBalancerV2)).
+		Observe(time.Since(start).Seconds())
 
 	return balancers, nil
 }
 
 func (r *LoadBalancerRepository) GetLoadBalancerTags(lb types.LoadBalancer) ([]types.Tag, error) {
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DescribeTags", cfg.ResourceTypeLoadBalancerV2)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DescribeTags", cfg.ResourceTypeLoadBalancerV2)).Inc()
 
 	tagOutput, err := r.elbv2Client().DescribeTags(r.ctx, &awselbv2.DescribeTagsInput{
 		ResourceArns: []string{aws.ToString(lb.LoadBalancerArn)},

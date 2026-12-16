@@ -48,15 +48,13 @@ func (r *CloudFrontRepository) ListConnectionGroupsByInput(query *awscf.ListConn
 		groups = append(groups, NewConnectionGroup(r.client, group, aws.ToString(summary.ETag)))
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListConnectionGroups", ccfg.ResourceTypeCloudFrontConnectionGroup)).
-			Add(float64(len(groups)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListConnectionGroups", ccfg.ResourceTypeCloudFrontConnectionGroup)).
+		Add(float64(len(groups)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListConnectionGroupsByInput", ccfg.ResourceTypeCloudFrontConnectionGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListConnectionGroupsByInput", ccfg.ResourceTypeCloudFrontConnectionGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return groups, nil
 }
@@ -66,15 +64,11 @@ func (r *CloudFrontRepository) listConnectionGroupSummaries(query *awscf.ListCon
 
 	p := awscf.NewListConnectionGroupsPaginator(r.cloudFrontClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.With(r.promLabels("ListConnectionGroups", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-		}
+		metrics.AwsApiRequests.With(r.promLabels("ListConnectionGroups", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 		output, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.With(r.promLabels("ListConnectionGroups", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-			}
+			metrics.AwsApiRequestErrors.With(r.promLabels("ListConnectionGroups", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 			return nil, classifyErr(err)
 		}
@@ -99,15 +93,11 @@ func (r *CloudFrontRepository) getConnectionGroup(query *awscf.GetConnectionGrou
 		return nil, errors.New("Identifier cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 	output, err := r.cloudFrontClient().GetConnectionGroup(r.ctx, query)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -125,15 +115,13 @@ func (r *CloudFrontRepository) getConnectionGroup(query *awscf.GetConnectionGrou
 
 	group := NewConnectionGroup(r.client, read, aws.ToString(output.ETag))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("GetConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).
-			Inc()
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("GetConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).
+		Inc()
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetConnectionGroupByInput", ccfg.ResourceTypeCloudFrontConnectionGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetConnectionGroupByInput", ccfg.ResourceTypeCloudFrontConnectionGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return &group, nil
 }
@@ -154,17 +142,13 @@ func (r *CloudFrontRepository) GetConnectionGroupByRoutingEndpoint(routingEndpoi
 		return nil, errors.New("RoutingEndpoint cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("GetConnectionGroupByRoutingEndpoint", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("GetConnectionGroupByRoutingEndpoint", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 	output, err := r.cloudFrontClient().GetConnectionGroupByRoutingEndpoint(r.ctx, &awscf.GetConnectionGroupByRoutingEndpointInput{
 		RoutingEndpoint: aws.String(routingEndpoint),
 	})
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("GetConnectionGroupByRoutingEndpoint", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("GetConnectionGroupByRoutingEndpoint", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -180,11 +164,9 @@ func (r *CloudFrontRepository) GetConnectionGroupByRoutingEndpoint(routingEndpoi
 
 	group := NewConnectionGroup(r.client, tagged, aws.ToString(output.ETag))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("GetConnectionGroupByRoutingEndpoint", ccfg.ResourceTypeCloudFrontConnectionGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("GetConnectionGroupByRoutingEndpoint", ccfg.ResourceTypeCloudFrontConnectionGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return &group, nil
 }
@@ -216,15 +198,11 @@ func (r *CloudFrontRepository) CreateConnectionGroup(input *awscf.CreateConnecti
 		return nil, errors.New("Name cannot be empty")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("CreateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("CreateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 	output, err := r.cloudFrontClient().CreateConnectionGroup(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("CreateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("CreateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -239,11 +217,9 @@ func (r *CloudFrontRepository) CreateConnectionGroup(input *awscf.CreateConnecti
 
 	group := NewConnectionGroup(r.client, created, aws.ToString(output.ETag))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("CreateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("CreateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return &group, nil
 }
@@ -283,15 +259,11 @@ func (r *CloudFrontRepository) updateConnectionGroup(input *awscf.UpdateConnecti
 		return nil, errors.New("IfMatch cannot be empty: updates require the current ETag")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("UpdateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("UpdateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 	output, err := r.cloudFrontClient().UpdateConnectionGroup(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("UpdateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("UpdateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 		return nil, classifyErr(err)
 	}
@@ -302,11 +274,9 @@ func (r *CloudFrontRepository) updateConnectionGroup(input *awscf.UpdateConnecti
 
 	group := NewConnectionGroup(r.client, *output.ConnectionGroup, aws.ToString(output.ETag))
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("UpdateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("UpdateConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return &group, nil
 }
@@ -324,24 +294,18 @@ func (r *CloudFrontRepository) DeleteConnectionGroupByInput(input *awscf.DeleteC
 		return errors.New("IfMatch cannot be empty: deletes require the current ETag")
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiRequests.With(r.promLabels("DeleteConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-	}
+	metrics.AwsApiRequests.With(r.promLabels("DeleteConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 	_, err := r.cloudFrontClient().DeleteConnectionGroup(r.ctx, input)
 	if err != nil {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequestErrors.With(r.promLabels("DeleteConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
-		}
+		metrics.AwsApiRequestErrors.With(r.promLabels("DeleteConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).Inc()
 
 		return classifyErr(err)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("DeleteConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("DeleteConnectionGroup", ccfg.ResourceTypeCloudFrontConnectionGroup)).
+		Observe(time.Since(start).Seconds())
 
 	return nil
 }

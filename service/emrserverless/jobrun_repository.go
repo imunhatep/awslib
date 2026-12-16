@@ -46,11 +46,9 @@ func (r *EMRServerlessRepository) ListJobRunsAll() ([]JobRun, error) {
 		jobRuns = append(jobRuns, appJobRuns...)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListJobRunsAll", cfg.ResourceTypeEmrServerlessJobRun)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListJobRunsAll", cfg.ResourceTypeEmrServerlessJobRun)).
+		Observe(time.Since(start).Seconds())
 
 	return jobRuns, nil
 }
@@ -68,29 +66,23 @@ func (r *EMRServerlessRepository) ListJobRunsByInput(query *awsemr.ListJobRunsIn
 
 	p := awsemr.NewListJobRunsPaginator(r.emrserverlessClient(), query)
 	for p.HasMorePages() {
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsApiRequests.
-				With(r.promLabels("ListJobRuns", cfg.ResourceTypeEmrServerlessJobRun)).
-				Inc()
-		}
+		metrics.AwsApiRequests.
+			With(r.promLabels("ListJobRuns", cfg.ResourceTypeEmrServerlessJobRun)).
+			Inc()
 
 		resp, err := p.NextPage(r.ctx)
 		if err != nil {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequestErrors.
-					With(r.promLabels("ListJobRuns", cfg.ResourceTypeEmrServerlessJobRun)).
-					Inc()
-			}
+			metrics.AwsApiRequestErrors.
+				With(r.promLabels("ListJobRuns", cfg.ResourceTypeEmrServerlessJobRun)).
+				Inc()
 
 			return jobRuns, errors.New(err)
 		}
 
 		for _, jobRunSummary := range resp.JobRuns {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsApiRequests.
-					With(r.promLabels("GetJobRun", cfg.ResourceTypeEmrServerlessJobRun)).
-					Inc()
-			}
+			metrics.AwsApiRequests.
+				With(r.promLabels("GetJobRun", cfg.ResourceTypeEmrServerlessJobRun)).
+				Inc()
 
 			emrApp, err := r.emrserverlessClient().GetJobRun(r.ctx, &awsemr.GetJobRunInput{
 				ApplicationId: jobRunSummary.ApplicationId,
@@ -102,11 +94,9 @@ func (r *EMRServerlessRepository) ListJobRunsByInput(query *awsemr.ListJobRunsIn
 					Str("jobRun", aws.ToString(jobRunSummary.Arn)).
 					Msg("[EMRServerlessRepository.DescribeResources] failed to fetch EMR Serverless JobRun details")
 
-				if metrics.AwsMetricsEnabled {
-					metrics.AwsApiRequestErrors.
-						With(r.promLabels("GetJobRun", cfg.ResourceTypeEmrServerlessJobRun)).
-						Inc()
-				}
+				metrics.AwsApiRequestErrors.
+					With(r.promLabels("GetJobRun", cfg.ResourceTypeEmrServerlessJobRun)).
+					Inc()
 
 				continue
 			}
@@ -116,15 +106,13 @@ func (r *EMRServerlessRepository) ListJobRunsByInput(query *awsemr.ListJobRunsIn
 		}
 	}
 
-	if metrics.AwsMetricsEnabled {
-		metrics.AwsApiResourcesFetched.
-			With(r.promLabels("ListJobRuns", cfg.ResourceTypeEmrServerlessJobRun)).
-			Add(float64(len(jobRuns)))
+	metrics.AwsApiResourcesFetched.
+		With(r.promLabels("ListJobRuns", cfg.ResourceTypeEmrServerlessJobRun)).
+		Add(float64(len(jobRuns)))
 
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListJobRunsByInput", cfg.ResourceTypeEmrServerlessJobRun)).
-			Observe(time.Since(start).Seconds())
-	}
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListJobRunsByInput", cfg.ResourceTypeEmrServerlessJobRun)).
+		Observe(time.Since(start).Seconds())
 
 	return jobRuns, nil
 }

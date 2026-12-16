@@ -247,3 +247,24 @@ func writeMap(sb *strings.Builder, v reflect.Value, depth int, seen map[uintptr]
 	sb.WriteString(strings.Join(entries, ","))
 	sb.WriteByte('}')
 }
+
+// keyHashLen is the length of the "-<fnv64a hex>" suffix Key appends.
+const keyHashLen = 1 + 16
+
+// keyMethod returns the method part of a key built by Key, without the parameter
+// hash. Any other name is returned as is. Metrics label cache entries with it: the
+// full key has one value per parameter set, so labelling with it would add a new
+// series for every distinct call.
+func keyMethod(key string) string {
+	if len(key) <= keyHashLen || key[len(key)-keyHashLen] != '-' {
+		return key
+	}
+
+	for _, r := range key[len(key)-keyHashLen+1:] {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
+			return key
+		}
+	}
+
+	return key[:len(key)-keyHashLen]
+}

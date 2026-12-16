@@ -88,12 +88,10 @@ func (r *Wafv2Repository) ListWebACLsByScope(scope waftypes.Scope) ([]WebACL, er
 		out = append(out, *acl)
 	}
 
-	if metrics.AwsMetricsEnabled {
-		r.countFetched("ListWebACLs", ccfg.ResourceTypeWafv2WebACL, len(out))
-		metrics.AwsRepoCallDuration.
-			With(r.promLabels("ListWebACLsByScope", ccfg.ResourceTypeWafv2WebACL)).
-			Observe(time.Since(start).Seconds())
-	}
+	r.countFetched("ListWebACLs", ccfg.ResourceTypeWafv2WebACL, len(out))
+	metrics.AwsRepoCallDuration.
+		With(r.promLabels("ListWebACLsByScope", ccfg.ResourceTypeWafv2WebACL)).
+		Observe(time.Since(start).Seconds())
 
 	return out, nil
 }

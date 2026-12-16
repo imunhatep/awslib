@@ -100,9 +100,7 @@ func (m *ResourcePoolMiddleware) updateMetrics(resourceType types.ResourceType) 
 
 	if !ok {
 		promQL := map[string]string{"resource_type": cfg.ResourceTypeToString(resourceType)}
-		if metrics.AwsMetricsEnabled {
-			metrics.AwsPoolResourcePerRegionCount.DeletePartialMatch(promQL)
-		}
+		metrics.AwsPoolResourcePerRegionCount.DeletePartialMatch(promQL)
 
 		return
 	}
@@ -122,11 +120,9 @@ func (m *ResourcePoolMiddleware) updateMetrics(resourceType types.ResourceType) 
 	// metrics
 	for accountId, regions := range countByAccountAndRegion {
 		for region, cnt := range regions {
-			if metrics.AwsMetricsEnabled {
-				metrics.AwsPoolResourcePerRegionCount.
-					WithLabelValues(accountId.String(), region.String(), cfg.ResourceTypeToString(resourceType)).
-					Set(float64(cnt))
-			}
+			metrics.AwsPoolResourcePerRegionCount.
+				WithLabelValues(accountId.String(), region.String(), cfg.ResourceTypeToString(resourceType)).
+				Set(float64(cnt))
 		}
 	}
 }
