@@ -99,9 +99,9 @@ request waits for a token first:
   Where a quota differs by region the lowest value is used.
   `TestDefaultLimitsKeyedBySdkServiceID` fails on a key that is not a real `ServiceID`.
 - Metrics (see `docs/monitoring.md`): per bucket `api_rate_limit_request_count`, `_rps`, `_burst`,
-  `_quota_rps` (`account_id`, `region`, `service`, `bucket`); per operation
+  `_quota_rps` (`account_id`, `region`, `aws_service`, `bucket`); per operation
   `api_rate_limit_wait_count` / `api_rate_limit_wait_seconds` (recorded when a wait exceeds 1ms)
-  and `api_throttled_count` (`account_id`, `region`, `service`, `operation`). `region` is `global`
+  and `api_throttled_count` (`account_id`, `region`, `aws_service`, `operation`). `region` is `global`
   for a Global service on all of them (`Limiter.bucketRegion`), so they join.
 
 ### 2. Service layer — repositories & entities (`service/`)

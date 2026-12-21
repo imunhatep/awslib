@@ -19,7 +19,7 @@ var AwsApiDurationBuckets = []float64{.01, .1, .5, 1, 10, 30, 60, 120}
 // several operations share, or "*" for the bucket every operation of the service
 // draws from. The request counter and the limit gauges share these labels, so
 // rate(requests) / rps is the bucket's utilisation of what the limiter allows.
-var rateLimitBucketLabels = []string{"account_id", "region", "service", "bucket"}
+var rateLimitBucketLabels = []string{"account_id", "region", "aws_service", "bucket"}
 
 // AwsMetricsEnabled reports whether InitMetrics registered the metrics. Recording
 // does not depend on it.
@@ -122,7 +122,7 @@ var (
 			Name: "api_rate_limit_wait_count",
 			Help: "number of aws api request attempts delayed by the client-side rate limiter",
 		},
-		[]string{"account_id", "region", "service", "operation"},
+		[]string{"account_id", "region", "aws_service", "operation"},
 	)
 
 	AwsRateLimitWaitSeconds = prometheus.NewCounterVec(
@@ -130,7 +130,7 @@ var (
 			Name: "api_rate_limit_wait_seconds",
 			Help: "total time aws api request attempts waited for the client-side rate limiter",
 		},
-		[]string{"account_id", "region", "service", "operation"},
+		[]string{"account_id", "region", "aws_service", "operation"},
 	)
 
 	AwsRateLimitRequests = prometheus.NewCounterVec(
@@ -170,7 +170,7 @@ var (
 			Name: "api_throttled_count",
 			Help: "number of aws api request attempts AWS rejected as throttled",
 		},
-		[]string{"account_id", "region", "service", "operation"},
+		[]string{"account_id", "region", "aws_service", "operation"},
 	)
 )
 

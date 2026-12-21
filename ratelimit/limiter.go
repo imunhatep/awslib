@@ -91,7 +91,7 @@ func (l *Limiter) Wait(ctx context.Context, account, region, service, operation 
 	}
 
 	if waited := time.Since(start); waited >= time.Millisecond {
-		labels := map[string]string{"account_id": account, "region": region, "service": service, "operation": operation}
+		labels := map[string]string{"account_id": account, "region": region, "aws_service": service, "operation": operation}
 		metrics.AwsRateLimitWaits.With(labels).Inc()
 		metrics.AwsRateLimitWaitSeconds.With(labels).Add(waited.Seconds())
 	}
@@ -151,7 +151,7 @@ func (l *Limiter) bucket(account, region, service, name string, limit Limit) *ra
 }
 
 func bucketLabels(account, region, service, name string) map[string]string {
-	return map[string]string{"account_id": account, "region": region, "service": service, "bucket": name}
+	return map[string]string{"account_id": account, "region": region, "aws_service": service, "bucket": name}
 }
 
 // effective scales a documented limit by share. The burst never drops below one,
@@ -187,7 +187,7 @@ func Middleware(limiter func() *Limiter, account, region func() string) func(*mi
 			if err != nil && isThrottle(err) {
 				metrics.AwsApiThrottled.With(map[string]string{
 					"account_id": account(), "region": limiter().bucketRegion(region(), service, operation),
-					"service": service, "operation": operation,
+					"aws_service": service, "operation": operation,
 				}).Inc()
 			}
 

@@ -47,7 +47,7 @@ func TestMetricsAreUsableBeforeRegistration(t *testing.T) {
 	assert.NotPanics(t, func() {
 		AwsApiRequests.With(testLabels).Inc()
 		AwsRepoCallDuration.With(testLabels).Observe(1)
-		AwsRateLimitRPS.With(prometheus.Labels{"account_id": "111", "region": "eu-central-1", "service": "EC2", "bucket": "*"}).Set(5)
+		AwsRateLimitRPS.With(prometheus.Labels{"account_id": "111", "region": "eu-central-1", "aws_service": "EC2", "bucket": "*"}).Set(5)
 	})
 }
 

@@ -115,7 +115,7 @@ func TestMiddlewareCountsThrottledAttempts(t *testing.T) {
 	send(nil)
 
 	throttled := metrics.AwsApiThrottled.With(map[string]string{
-		"account_id": "100000000004", "region": "eu-central-1", "service": "Test", "operation": "GetThing",
+		"account_id": "100000000004", "region": "eu-central-1", "aws_service": "Test", "operation": "GetThing",
 	})
 	assert.Equal(t, 2.0, value(t, throttled))
 	assert.Equal(t, 4.0, requests(t, "100000000004", "eu-central-1", "Test", "GetThing"), "every attempt took a token")
@@ -143,7 +143,7 @@ func TestMiddlewareCountsGlobalThrottleUnderGlobalRegion(t *testing.T) {
 
 	throttled := func(region string) float64 {
 		return value(t, metrics.AwsApiThrottled.With(map[string]string{
-			"account_id": "100000000005", "region": region, "service": "Test", "operation": "ListUsers",
+			"account_id": "100000000005", "region": region, "aws_service": "Test", "operation": "ListUsers",
 		}))
 	}
 	assert.Equal(t, 1.0, throttled("global"))

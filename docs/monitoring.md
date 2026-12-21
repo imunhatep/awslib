@@ -49,7 +49,9 @@ page, which is what makes it comparable with a per-request AWS bill.
 Every request attempt waits for the client-side rate limiter (see `ratelimit/`).
 Retries are included.
 
-Labeled `account_id`, `region`, `service`, `bucket`. `service` is the SDK `ServiceID`.
+Labeled `account_id`, `region`, `aws_service`, `bucket`. `aws_service` is the SDK `ServiceID`;
+it is not called `service` because Prometheus scrape targets commonly carry a `service`
+label of their own (the Kubernetes Service), and the two would collide.
 `region` is `global` for a service with one endpoint (IAM, Route 53, CloudFront, …).
 `bucket` is the operation, a named bucket that several operations share, or `*` for the
 service's shared bucket that every operation also draws from.
@@ -64,7 +66,7 @@ service's shared bucket that every operation also draws from.
 `rate(api_rate_limit_request_count[5m]) / api_rate_limit_rps` is the bucket's use of what
 the limiter allows. Near 1 means requests are queueing behind the limiter.
 
-Labeled `account_id`, `region`, `service`, `operation`, with `region` set the same way as
+Labeled `account_id`, `region`, `aws_service`, `operation`, with `region` set the same way as
 above:
 
 | Metric | Type | Meaning |
@@ -76,7 +78,7 @@ above:
 `api_throttled_count` is recorded even with no limiter installed, with the client's own
 region. A throttle under the limiter means that something else in the account uses the
 same quota, or that the documented limit in the table is wrong. To compare it with the
-bucket metrics, sum both by `account_id`, `region` and `service`. The throttle counter
+bucket metrics, sum both by `account_id`, `region` and `aws_service`. The throttle counter
 has no `bucket` label.
 
 The bucket gauges and the request counter are per process, not per limiter. A client
